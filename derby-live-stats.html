@@ -277,6 +277,13 @@
   .custom-color { display:flex; align-items:center; gap:10px; margin-top:8px; }
   .custom-color input[type=color] { width:44px; height:34px; padding:0; border:1px solid var(--line); border-radius:8px; background:#fff; cursor:pointer; }
   .roster-recent { margin-top:12px; }
+  .game-prefs { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:18px; padding-top:14px; border-top:1px solid var(--line); }
+  @media (max-width:700px) { .game-prefs { grid-template-columns:1fr; } }
+  .sched-list { display:flex; flex-direction:column; gap:10px; margin-top:12px; }
+  .sched-item { border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:#f6f7f9; }
+  .sched-item .st { font-weight:800; }
+  .sched-item .row { margin-top:6px; align-items:center; }
+  .sched-item .code-box { font-size:1.05rem; padding:4px 10px; }
   .btn:disabled { opacity:.45; cursor:not-allowed; }
 
   /* roster section stacked under each team in the Teams card */
@@ -527,35 +534,48 @@
           </div>
         </div>
       </div>
-    </div>
-
-    <div class="card">
-      <h2>Game type</h2>
-      <label class="fld" for="gameType">What kind of game is this?</label>
-      <select id="gameType" class="sel">
-        <option value="scrimmage">Scrimmage</option>
-        <option value="regulation">Regulation game</option>
-        <option value="sanctioned">Sanctioned game</option>
-      </select>
-      <p class="hint">Saved with the game when you tap “End game &amp; export”, so you can filter the Game Archive by type.</p>
-    </div>
-
-    <div class="card" id="syncCard">
-      <h2>Connect a second device <span class="tag">Live sync</span></h2>
-      <p class="sub">One person scorekeeps and everyone else watches the stats update live on their own device. Needs internet on every device, and each device needs this page open (share the invite link, or copy the file over and enter the code).</p>
-      <div class="sync-status"><span class="sync-dot" id="syncDot"></span><span id="syncStatusText">Not connected</span></div>
-
-      <div id="syncSetup">
-        <label class="fld">Room code</label>
-        <div class="row">
-          <input type="text" id="roomInput" placeholder="e.g. DERBY7" maxlength="12" style="max-width:200px; text-transform:uppercase; letter-spacing:2px; font-weight:800" />
-          <button class="btn ghost sm" id="genCode">Generate</button>
+      <div class="game-prefs">
+        <div>
+          <label class="fld" for="gameType">Game type</label>
+          <select id="gameType" class="sel">
+            <option value="scrimmage">Scrimmage</option>
+            <option value="regulation">Regulation game</option>
+            <option value="sanctioned">Sanctioned game</option>
+          </select>
+          <p class="hint">Saved with the game so you can filter the Game Archive by type.</p>
         </div>
-        <div class="row" style="margin-top:12px">
-          <button class="btn teal sm" id="hostBtn">📋 Host (scorekeeper)</button>
-          <button class="btn sm" id="joinBtn">👀 Join as viewer</button>
+        <div>
+          <label class="fld" for="nextJamLineup">After “Finish jam”, the next lineup starts…</label>
+          <select id="nextJamLineup" class="sel">
+            <option value="reset">Empty — pick fresh each jam</option>
+            <option value="penalized">With only skaters who got a penalty</option>
+            <option value="all">With the whole previous lineup</option>
+          </select>
+          <p class="hint">“Swap sides” on the Live tab is separate and only changes this device’s display.</p>
         </div>
+      </div>    </div>
+
+    <div class="card" id="schedCard">
+      <h2>Scheduled games <span class="tag">Codes</span></h2>
+      <p class="sub">Set up the teams above, then schedule the game. Each scheduled game gets a <b>scorekeeper code</b> (starts with K) and a <b>viewer code</b> (starts with V). Share the viewer code with anyone who wants to watch; give the scorekeeper code to whoever will keep score, on any device.</p>
+      <div class="row">
+        <input type="text" id="schedTitle" placeholder="Game title (optional)" style="max-width:260px" />
+        <input type="datetime-local" id="schedWhen" aria-label="Game date and time" style="max-width:230px" />
+        <button class="btn teal sm" id="schedAdd">Schedule this game</button>
       </div>
+      <p class="hint">Uses the team names, colors, rosters and game type currently set up on this page.</p>
+      <div class="sched-list" id="schedList"></div>
+      <label class="fld" style="margin-top:14px">Have a code?</label>
+      <div class="row">
+        <input type="text" id="schedCode" placeholder="K12345 or V12345" maxlength="12" style="max-width:200px; text-transform:uppercase; letter-spacing:2px; font-weight:800" />
+        <button class="btn sm" id="schedJoin">Join with code</button>
+      </div>
+      <p class="hint">A K code opens the game as scorekeeper (it replaces the game on this device). A V code watches live, read-only.</p>
+    </div>
+    <div class="card" id="syncCard" style="display:none">
+      <h2>Live connection <span class="tag">Sync</span></h2>
+      <p class="sub">You are connected to a live game. Use a scheduled game above to host or join one.</p>
+      <div class="sync-status"><span class="sync-dot" id="syncDot"></span><span id="syncStatusText">Not connected</span></div>
 
       <div id="syncConnected" style="display:none">
         <div class="row" style="align-items:center; gap:12px">
@@ -573,7 +593,6 @@
     <div class="card danger-zone">
       <h2>Game data</h2>
       <div class="row">
-        <button class="btn ghost sm" id="btnDemo">Load demo game</button>
         <button class="btn ghost sm" id="btnExport">Export JSON</button>
         <button class="btn ghost sm" id="btnExportCsv">Export jams (CSV)</button>
         <label class="btn ghost sm" style="cursor:pointer">Import JSON<input type="file" id="importFile" accept="application/json" hidden></label>
@@ -585,16 +604,6 @@
       <p class="hint">Everything is saved automatically in this browser (localStorage). Export before switching devices. “Clear skaters” empties both rosters (keeps team names); “Clear jams” wipes the game (keeps skaters).</p>
     </div>
 
-    <div class="card">
-      <h2>Jam preferences</h2>
-      <label class="fld" for="nextJamLineup">When a jam is finished, the next jam's lineup starts…</label>
-      <select id="nextJamLineup" class="sel">
-        <option value="reset">Empty — pick the lineup fresh each jam</option>
-        <option value="penalized">With only the skaters who got a penalty last jam</option>
-        <option value="all">With the whole previous lineup</option>
-      </select>
-      <p class="hint">Applies when you tap “Finish jam”. The Live tab’s “Swap sides” button (for matching the official scoreboard) is separate and only changes what’s shown left/right on this device.</p>
-    </div>
   </section>
 
   <!-- ================= LIVE ================= -->
@@ -878,8 +887,10 @@ let realState = null;                    // while an archived game is open in In
 let viewingEntry = null;
 let archiveFilter = "all";
 let syncClient = null, syncRole = null, syncRoom = null, syncPubTimer = null, viewerMode = false;
+let syncKeeper = null, syncMeta = null;   // set when hosting a scheduled game
 const SYNC_BROKER = "wss://broker.emqx.io:8084/mqtt";
 const SYNC_TOPIC = (r) => "derby-jamtracker/" + r;
+const KEEPER_TOPIC = (k) => "derby-jamtracker/keeper/" + k;
 
 function load() {
   try {
@@ -2607,56 +2618,15 @@ $("btnResetAll").addEventListener("click", () => {
   toast("Everything reset");
 });
 
-/* Demo data */
-$("btnDemo").addEventListener("click", loadDemo);
-function loadDemo() {
-  state = defaultState();
-  state.teams.home = { name: "Thunder", short: "THN", color:"#0a4fd6", roster: [] };
-  state.teams.away = { name: "Vipers", short: "VPR", color:"#2f353d", roster: [] };
-  const mk = (nums) => nums.map(([n,nm]) => ({ id: uid(), number:String(n), name:nm }));
-  state.teams.home.roster = mk([[7,"Bolt"],[13,"Havoc"],[22,"Nova"],[31,"Riot"],[44,"Quake"],[88,"Blitz"],[5,"Ember"],[9,"Frost"]]);
-  state.teams.away.roster = mk([[3,"Sly"],[11,"Fang"],[24,"Venom"],[33,"Coil"],[47,"Hiss"],[66,"Scale"],[8,"Rattle"],[19,"Strike"]]);
-  const H = state.teams.home.roster, A = state.teams.away.roster;
-  const rnd = (arr,n)=>{ const c=[...arr]; const out=[]; for(let i=0;i<n;i++) out.push(c.splice(Math.floor(Math.random()*c.length),1)[0]); return out; };
-  const exitZones = [{x:110,y:200},{x:200,y:210},{x:290,y:200},{x:330,y:120},{x:70,y:120},{x:150,y:35}];
-  for (let i=0;i<14;i++){
-    const rec = freshJam();
-    const hj = rnd(H.filter(s=>[7,13,22].includes(+s.number)),1)[0];
-    const aj = rnd(A.filter(s=>[3,11,24].includes(+s.number)),1)[0];
-    const hb = rnd(H.filter(s=>s.id!==hj.id),4);
-    const ab = rnd(A.filter(s=>s.id!==aj.id),4);
-    rec.home.jammer=hj.id; rec.home.blockers=hb.map(s=>s.id); rec.home.pivot=hb[0].id;
-    rec.away.jammer=aj.id; rec.away.blockers=ab.map(s=>s.id); rec.away.pivot=ab[0].id;
-    rec.home.points=Math.floor(Math.random()*9);
-    rec.away.points=Math.floor(Math.random()*9);
-    // lead goes to at most one team, with a captured time-to-lead
-    const leadRoll=Math.random();
-    if(leadRoll<0.45){ rec.home.lead=true; rec.home.leadTime=+(3+Math.random()*22).toFixed(1); }
-    else if(leadRoll<0.82){ rec.away.lead=true; rec.away.leadTime=+(3+Math.random()*22).toFixed(1); }
-    rec.home.starPass = Math.random()>0.8;
-    rec.away.starPass = Math.random()>0.85;
-    rec.durationSec = +(20+Math.random()*100).toFixed(1);
-    if(Math.random()>0.6){ const p=rnd(hb,1)[0]; rec.home.penalties[p.id]=1; }
-    if(Math.random()>0.6){ const p=rnd(ab,1)[0]; rec.away.penalties[p.id]=1; }
-    const ez=exitZones[Math.floor(Math.random()*exitZones.length)];
-    rec.home.exit={x:ez.x+(Math.random()*20-10),y:ez.y+(Math.random()*16-8)};
-    const ez2=exitZones[Math.floor(Math.random()*exitZones.length)];
-    rec.away.exit={x:ez2.x+(Math.random()*20-10),y:ez2.y+(Math.random()*16-8)};
-    rec.period=1; rec.jamNumber=i+1; rec.id=uid();
-    state.jams.push(rec);
-  }
-  state.jamNumber = 15;
-  state.current = freshJam(state.jams[state.jams.length-1]);
-  save(); applyTeamColors(); refreshNames(); renderSetup(); setTab("insights");
-  toast("Demo game loaded");
-}
+
 
 /* ----------------------------- Multi-device live sync ----------------------------- */
-function syncConnect(room, role) {
+function syncConnect(room, role, keeper, meta) {
   if (typeof mqtt === "undefined") { setSyncStatus("Sync library didn't load — check internet, then reload the page.", "err"); return; }
   if (!room) { toast("Enter a room code"); return; }
   syncDisconnect();
   syncRoom = room; syncRole = role;
+  syncKeeper = (role === "host" && keeper) ? keeper : null; syncMeta = syncKeeper ? (meta || null) : null;
   setSyncStatus("Connecting…", "wait"); updateSyncUI();
   const clientId = "jt_" + Math.random().toString(16).slice(2, 10);
   let client;
@@ -2685,12 +2655,16 @@ function syncPublish() {
 }
 function syncPublishNow() {
   if (!syncClient || syncRole !== "host") return;
-  try { syncClient.publish(SYNC_TOPIC(syncRoom), JSON.stringify(state), { qos: 1, retain: true }); } catch (e) {}
+  try {
+    syncClient.publish(SYNC_TOPIC(syncRoom), JSON.stringify(state), { qos: 1, retain: true });
+    // scheduled game: also keep the full game under the scorekeeper code so another device can take over
+    if (syncKeeper) syncClient.publish(KEEPER_TOPIC(syncKeeper), JSON.stringify({ meta: syncMeta, state }), { qos: 1, retain: true });
+  } catch (e) {}
 }
 function syncDisconnect() {
   clearTimeout(syncPubTimer);
   if (syncClient) { try { syncClient.end(true); } catch (e) {} syncClient = null; }
-  syncRole = null; syncRoom = null;
+  syncRole = null; syncRoom = null; syncKeeper = null; syncMeta = null;
   setViewerMode(false);
   setSyncStatus("Not connected", "off");
   updateSyncUI();
@@ -2727,7 +2701,7 @@ function setSyncStatus(text, kind) {
 }
 function updateSyncUI() {
   const connected = !!syncClient;
-  $("syncSetup").style.display = connected ? "none" : "block";
+  $("syncCard").style.display = connected ? "block" : "none";
   $("syncConnected").style.display = connected ? "block" : "none";
   if (connected) {
     $("roomCodeShow").textContent = syncRoom || "------";
@@ -2735,11 +2709,6 @@ function updateSyncUI() {
       ? "You're the scorekeeper — your inputs broadcast live. Share the code or invite link with viewers."
       : "Viewer mode — read-only, updating live from the scorekeeper.";
   }
-}
-function randomRoomCode() {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no confusing 0/O/1/I
-  let s = ""; for (let i = 0; i < 6; i++) s += chars[Math.floor(Math.random() * chars.length)];
-  return s;
 }
 function inviteLink() {
   const base = (location.origin && location.origin !== "null") ? (location.origin + location.pathname) : location.href.split("#")[0];
@@ -2749,26 +2718,166 @@ function copyText(t) {
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => toast("Copied")).catch(() => prompt("Copy this:", t));
   else prompt("Copy this:", t);
 }
-$("genCode").addEventListener("click", () => { $("roomInput").value = randomRoomCode(); });
-$("hostBtn").addEventListener("click", () => {
-  let code = ($("roomInput").value || "").trim().toUpperCase();
-  if (!code) { code = randomRoomCode(); $("roomInput").value = code; }
-  setViewerMode(false);
-  syncConnect(code, "host");
-});
-$("joinBtn").addEventListener("click", () => {
-  const code = ($("roomInput").value || "").trim().toUpperCase();
-  if (!code) { toast("Enter the room code from the scorekeeper"); return; }
-  setViewerMode(true);
-  syncConnect(code, "view");
-  setTab("insights");
-});
 $("copyCode").addEventListener("click", () => copyText(syncRoom || ""));
 $("copyLink").addEventListener("click", () => copyText(inviteLink()));
 $("leaveBtn").addEventListener("click", () => { syncDisconnect(); toast("Disconnected"); });
 
-/* ----------------------------- Init ----------------------------- */
-applyTeamColors();
+/* ----------------------------- Scheduled games ----------------------------- */
+const SCHED_KEY = "derbySchedule_v1";
+function loadSchedule() {
+  try { const a = JSON.parse(localStorage.getItem(SCHED_KEY) || "[]"); return Array.isArray(a) ? a : []; }
+  catch (e) { return []; }
+}
+function saveSchedule(list) { try { localStorage.setItem(SCHED_KEY, JSON.stringify(list)); } catch (e) {} }
+function schedCode(prefix) {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let s = prefix; for (let i = 0; i < 5; i++) s += chars[Math.floor(Math.random() * chars.length)];
+  return s;
+}
+function schedState(e) {
+  return normalizeState({
+    teams: JSON.parse(JSON.stringify(e.teams)),
+    period: 1, jamNumber: 1, jams: [], current: freshJam(),
+    settings: defaultSettings(), editing: null,
+    gameType: e.gameType || "regulation", gameStartedAt: null
+  });
+}
+function schedMeta(e) { return { title: e.title, date: e.date, gameType: e.gameType, viewerCode: e.viewerCode, keeperCode: e.keeperCode }; }
+/* Open a short-lived connection, run fn(client, finish). */
+function mqttOnce(fn, onFail) {
+  if (typeof mqtt === "undefined") { onFail("Sync library didn't load — check internet, then reload the page."); return; }
+  let done = false, c = null;
+  const finish = () => { if (done) return; done = true; clearTimeout(timer); try { c && c.end(true); } catch (e) {} };
+  const timer = setTimeout(() => { if (!done) { finish(); onFail("Couldn't reach the sync service."); } }, 8000);
+  try { c = mqtt.connect(SYNC_BROKER, { clientId: "jt_" + Math.random().toString(16).slice(2, 10), clean: true, connectTimeout: 7000, reconnectPeriod: 0 }); }
+  catch (e) { finish(); onFail("Connection failed."); return; }
+  c.on("error", () => { if (!done) { finish(); onFail("Couldn't reach the sync service."); } });
+  c.on("connect", () => fn(c, finish));
+}
+/* Publish (or clear, with payload "") the retained messages that make a code work from other devices. */
+function schedPublish(e, clear, cb) {
+  const items = [[SYNC_TOPIC(e.viewerCode), clear ? "" : JSON.stringify(schedState(e))],
+                 [KEEPER_TOPIC(e.keeperCode), clear ? "" : JSON.stringify({ meta: schedMeta(e), state: schedState(e) })]];
+  mqttOnce((c, finish) => {
+    let n = 0;
+    items.forEach(([topic, payload]) => c.publish(topic, payload, { qos: 1, retain: true }, () => { if (++n === items.length) { finish(); cb && cb(true); } }));
+  }, () => cb && cb(false));
+}
+function fmtSchedDate(d) {
+  if (!d) return "No date set";
+  const x = new Date(d);
+  return isNaN(x) ? d : x.toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+}
+function renderSchedule() {
+  const box = $("schedList");
+  const list = loadSchedule().sort((a, b) => (a.date || "9").localeCompare(b.date || "9"));
+  box.innerHTML = "";
+  if (!list.length) { box.innerHTML = '<p class="empty">No scheduled games yet.</p>'; return; }
+  list.forEach(e => {
+    const d = document.createElement("div");
+    d.className = "sched-item";
+    const gt = (GAME_TYPES && GAME_TYPES[e.gameType]) || e.gameType || "";
+    d.innerHTML = `<div><span class="st">${escapeHtml(e.title)}</span> · ${escapeHtml(fmtSchedDate(e.date))}</div>
+      <div class="hint" style="margin:2px 0 0">${escapeHtml(e.teams.home.name || "Home")} vs ${escapeHtml(e.teams.away.name || "Away")} · ${escapeHtml(gt)}${e.published === false ? " · codes not published yet (offline)" : ""}</div>
+      <div class="row"><span class="hint" style="margin:0">Scorekeeper</span><span class="code-box">${escapeHtml(e.keeperCode)}</span><button class="btn ghost sm" data-a="ck">Copy</button>
+        <span class="hint" style="margin:0 0 0 10px">Viewer</span><span class="code-box">${escapeHtml(e.viewerCode)}</span><button class="btn ghost sm" data-a="cv">Copy</button></div>
+      <div class="row"><button class="btn teal sm" data-a="start">Start as scorekeeper</button>
+        <button class="btn ghost sm" data-a="lk">Copy scorekeeper link</button>
+        <button class="btn ghost sm" data-a="lv">Copy viewer link</button>
+        <div class="spacer"></div><button class="btn danger sm" data-a="del">Delete</button></div>`;
+    d.querySelectorAll("[data-a]").forEach(b => b.addEventListener("click", () => schedAction(e, b.dataset.a)));
+    box.appendChild(d);
+  });
+}
+function schedBase() { return (location.origin && location.origin !== "null") ? (location.origin + location.pathname) : location.href.split("#")[0]; }
+function schedAction(e, a) {
+  if (a === "ck") copyText(e.keeperCode);
+  else if (a === "cv") copyText(e.viewerCode);
+  else if (a === "lk") copyText(schedBase() + "#keeper=" + encodeURIComponent(e.keeperCode));
+  else if (a === "lv") copyText(schedBase() + "#room=" + encodeURIComponent(e.viewerCode) + "&role=view");
+  else if (a === "start") joinAsKeeper(e.keeperCode, e);
+  else if (a === "del") {
+    if (!confirm("Delete this scheduled game? Its codes stop working.")) return;
+    if (syncKeeper === e.keeperCode) syncDisconnect();
+    saveSchedule(loadSchedule().filter(x => x.id !== e.id));
+    schedPublish(e, true);
+    renderSchedule(); toast("Deleted");
+  }
+}
+$("schedAdd").addEventListener("click", () => {
+  if (viewerMode) return;
+  const t = state.teams;
+  if (!t.home.name && !t.away.name) { toast("Name at least one team above first"); return; }
+  const e = {
+    id: uid(), createdAt: Date.now(),
+    title: $("schedTitle").value.trim() || ((t.home.name || "Home") + " vs " + (t.away.name || "Away")),
+    date: $("schedWhen").value || "",
+    gameType: state.gameType || "regulation",
+    teams: JSON.parse(JSON.stringify(t)),
+    keeperCode: schedCode("K"), viewerCode: schedCode("V"), published: false
+  };
+  const list = loadSchedule(); list.push(e); saveSchedule(list);
+  $("schedTitle").value = ""; $("schedWhen").value = "";
+  renderSchedule();
+  schedPublish(e, false, ok => {
+    if (ok) { e.published = true; saveSchedule(loadSchedule().map(x => x.id === e.id ? e : x)); toast("Scheduled · codes are live"); }
+    else toast("Saved here, but the codes can't be used on other devices until you're online — use Start as scorekeeper once to publish");
+    renderSchedule();
+  });
+});
+/* Take over a scheduled game as scorekeeper: loads the latest saved game for that code, then hosts it. */
+function joinAsKeeper(code, local) {
+  if (viewerMode) { toast("Disconnect from the viewer session first"); return; }
+  toast("Looking up game…");
+  let got = false;
+  mqttOnce((c, finish) => {
+    c.on("message", (tp, payload) => {
+      if (got) return; got = true; finish();
+      try { const o = JSON.parse(payload.toString()); startKeeper(code, o.meta, o.state); }
+      catch (e) { toast("That game's data couldn't be read"); }
+    });
+    c.subscribe(KEEPER_TOPIC(code), { qos: 1 });
+    setTimeout(() => {   // nothing retained under this code
+      if (got) return; got = true; finish();
+      if (local) startKeeper(code, schedMeta(local), schedState(local)); else toast("No scheduled game found for that code");
+    }, 5000);
+  }, msg => {
+    if (local) startKeeper(code, schedMeta(local), schedState(local)); else toast(msg);
+  });
+}
+function startKeeper(code, meta, st) {
+  if (!meta || !meta.viewerCode || !st || !st.teams || !st.current) { toast("That game's data couldn't be read"); return; }
+  const hasData = state.jams.length || currentJamHasData(state.current) || state.teams.home.roster.length || state.teams.away.roster.length;
+  const same = syncKeeper === code;
+  if (!same && hasData && !confirm("Open \"" + meta.title + "\" as scorekeeper? This replaces the game currently on this device (archived games are kept).")) { updateSyncUI(); return; }
+  if (!same) {
+    if (realState) exitArchive();
+    undoStack = [];
+    state = normalizeState(st);
+    save();
+    undoBase = { json: JSON.stringify(state), arch: archIds() };
+    updateUndoButtons();
+  }
+  setViewerMode(false);
+  syncConnect(meta.viewerCode, "host", code, meta);
+  const list = loadSchedule();
+  if (!list.some(x => x.keeperCode === code)) {
+    list.push({ id: uid(), createdAt: Date.now(), title: meta.title, date: meta.date || "", gameType: meta.gameType, teams: JSON.parse(JSON.stringify(st.teams)), keeperCode: code, viewerCode: meta.viewerCode, published: true });
+    saveSchedule(list);
+  }
+  applyTeamColors(); refreshNames(); refreshScores(); renderSchedule();
+  setTab("live");
+  toast("You're the scorekeeper · viewers use " + meta.viewerCode);
+}
+$("schedJoin").addEventListener("click", () => {
+  const code = ($("schedCode").value || "").trim().toUpperCase();
+  if (!code) { toast("Enter a K or V code"); return; }
+  if (code[0] === "K") joinAsKeeper(code, null);
+  else { setViewerMode(true); syncConnect(code, "view"); setTab("insights"); }
+});
+renderSchedule();
+
+/* ----------------------------- Init ----------------------------- */applyTeamColors();
 applySwap();
 refreshNames();
 setTab("live");
@@ -2776,12 +2885,12 @@ syncNavHeight();
 updateSyncUI();
 (function autoJoinFromHash() {
   const p = new URLSearchParams(location.hash.replace(/^#/, ""));
+  const keeper = (p.get("keeper") || "").toUpperCase();
+  if (keeper) { joinAsKeeper(keeper, loadSchedule().find(x => x.keeperCode === keeper) || null); return; }
   const room = (p.get("room") || "").toUpperCase();
   const role = p.get("role");
   if (!room) return;
-  $("roomInput").value = room;
   if (role === "view") { setViewerMode(true); syncConnect(room, "view"); setTab("insights"); }
-  else if (role === "host") { syncConnect(room, "host"); }
 })();
 </script>
 </body>

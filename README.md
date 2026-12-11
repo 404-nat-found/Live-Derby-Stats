@@ -42,6 +42,7 @@ directly or host anywhere static (e.g. GitHub Pages).
 
 **Setup**
 - Team names, rosters, and team colors (standard swatches plus a custom color picker). The last 8 rosters are kept in one shared list and can be loaded from a drop-down as either your team or the opponent.
+- **Scheduled games** (Setup tab): schedule a game from the current teams and get a scorekeeper code (K...) and a viewer code (V...). A K code opens the game as scorekeeper on any device; a V code watches live.
 - **Undo** button on Setup and Live Jam reverses the last single action (history is kept for the current session only).
 - **CSV roster import** per team (see format below) so you don't hand-enter 20 skaters.
 - Export a full JSON backup or a jam-by-jam CSV; import a JSON backup.
