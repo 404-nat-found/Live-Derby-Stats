@@ -1,4 +1,4 @@
-# Jam Tracker — Live Roller Derby Stats
+# Game Tracker — Live Roller Derby Stat Sheet
 
 A single-file, offline-friendly web app for tracking **WFTDA roller derby** games in real time.
 One person scorekeeps on their device while coaches watch live stats on theirs.
@@ -13,14 +13,23 @@ directly or host anywhere static (e.g. GitHub Pages).
 ## Features
 
 **Fast one-person input (Live Jam tab)**
-- Tap to set each team's jammer, up to 4 blockers, and the pivot.
-- Type total points per team per jam (free text).
+- One combined lineup per team: tap skaters onto the track (up to 5), then tap **★** for the
+  jammer and **▬** for the pivot. Lineups start empty each jam by default; a Setup option can
+  keep only skaters who got a penalty, or the whole previous lineup.
+- Big **+ / −** point buttons (plus a typeable total) that stay visible at the bottom of the
+  screen on phones; on wide screens they sit in the sticky jam-controls card.
 - One-tap penalties (`+P`) on any skater on the track; long-press / right-click to remove.
-- Jam clock with start/stop/resume and automatic **time-to-lead** capture (plus manual override).
-- Lead-jammer attribution and **star pass** ("pass the panty") tracking.
+- Jam clock with start/stop/resume. Press **Lead assessed** to lock the time-to-lead, then pick
+  the team (or type the seconds manually).
+- **Star pass** ("pass the panty") tracking.
 - Tap the track to mark **where each jammer broke the pack**; a jammer line and pivot line
   are drawn on the home straightaway for reference.
-- Period 1 / Period 2 selector, **Clear game**, and **End game & export**.
+- **Edit any recorded jam** (including the last one) if points arrive late.
+- Period 1 / Period 2 selector. Game options (**Swap sides**, **Clear game**, **End game &
+  export**) sit together in the top bar. **Swap sides** flips the left/right layout to match
+  the official scoreboard without changing which team is tracked. **Clear game** saves the
+  game to the Game Archive (same as End game, without the file download), then resets scores, jams, team names, colors and rosters.
+- Optional short team names for at-a-glance areas.
 
 **Coaching insights (Insights tab), updating live**
 - Scoreboard summary, penalty tracker.
@@ -32,13 +41,20 @@ directly or host anywhere static (e.g. GitHub Pages).
 - Lead battle & timing, and star-pass impact.
 
 **Setup**
-- Team names/colors and rosters.
+- Team names, rosters, and team colors (standard swatches plus a custom color picker). The last 8 rosters are kept in one shared list and can be loaded from a drop-down as either your team or the opponent.
+- **Undo** button on Setup and Live Jam reverses the last single action (history is kept for the current session only).
 - **CSV roster import** per team (see format below) so you don't hand-enter 20 skaters.
 - Export a full JSON backup or a jam-by-jam CSV; import a JSON backup.
 
+**Game Archive (Archive tab)**
+- Choose a **game type** on Setup (scrimmage, regulation, sanctioned).
+- **End game & export** saves the finished game to the archive, with every jam and roster, then clears the sheet.
+- Filter the archive by game type, reopen any game's full **Insights**, export its CSV/JSON, or delete it.
+- The archive is stored in the browser you used, so export a JSON backup if you switch devices.
+
 **Multi-device live sync** — one scorekeeper broadcasts, any number of viewers watch read-only.
 
-**Accessibility** — light grey theme with green/orange accents chosen for readable contrast.
+**Accessibility** — light grey background with a high-contrast blue and grey-scale palette.
 
 ---
 
