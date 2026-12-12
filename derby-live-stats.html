@@ -148,8 +148,7 @@
   .pk.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 22%, #f4f6f6); box-shadow:0 0 0 2px color-mix(in srgb, var(--accent) 40%, transparent) inset; }
   .pk.jam.on { border-color: var(--gold); background: rgba(10,47,122,.16); box-shadow:0 0 0 2px rgba(10,47,122,.5) inset; }
   .pk .star { position:absolute; top:-7px; right:-6px; font-size:.8rem; filter: drop-shadow(0 1px 2px #000); }
-  .pk.fouled .pen-badge { background:#14181d; }
-  .pk.fouled { opacity:.75; }
+  .pk.fouled { opacity:.55; }
   .pk .pen-badge { position:absolute; top:-8px; left:-6px; background: var(--red); color:#fff; font-size:.6rem; font-weight:800; border-radius:999px; padding:1px 5px; }
   .pivot-toggle { position:absolute; bottom:-8px; left:50%; transform:translateX(-50%); font-size:.55rem; background:#e6e9ea; border:1px solid var(--line); border-radius:6px; padding:0 4px; color:var(--muted);}
   .pk.pivot .pivot-toggle { background: var(--purple); color:#fff; border-color:var(--purple); }
@@ -290,9 +289,22 @@
   .gk-ico { display:inline-grid; place-items:center; min-width:34px; height:30px; padding:0 7px; border-radius:8px;
     border:1px solid var(--line); background:#fff; font-weight:800; color:var(--ink); }
   .gk-ico.pen { background:var(--red); border-color:var(--red); color:#fff; }
-  .gk-ico.box { border:2px solid #8a5a00; color:#8a5a00; font-size:.7rem; }
+  .gk-ico.box { border:2px dashed #c8102e; color:#c8102e; font-size:.7rem; }
   .gk-ico.warn { color:#8a1c1c; background:#fdecec; border-color:#e3a3a3; font-size:.75rem; }  .roster-recent { margin-top:12px; }
-  .game-prefs { display:grid; grid-template-columns:minmax(0,420px); gap:18px; margin-top:18px; padding-top:14px; border-top:1px solid var(--line); }
+  .pods-sec { margin-top:14px; padding-top:12px; border-top:1px dashed var(--line); }
+  .pod-list { display:flex; flex-direction:column; gap:6px; margin-bottom:8px; }
+  .pod-item { display:flex; align-items:center; gap:8px; flex-wrap:wrap; background:#f1f3f5; border:1px solid var(--line); border-radius:10px; padding:6px 10px; }
+  .pod-item .pn { font-weight:800; }
+  .pod-item .pm { color:var(--muted); font-size:var(--fs-sm, .8rem); }
+  .pod-item .spacer { flex:1; }
+  .pod-builder { display:flex; flex-direction:column; gap:6px; }
+  .pod-picks { display:flex; flex-wrap:wrap; gap:6px; }
+  .pod-pick.on { background:#0a4fd6; border-color:#0a4fd6; color:#fff; }
+  .pod-row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:0 0 6px; }
+  .pod-row .pl2 { font-size:var(--fs-xs, .7rem); color:var(--muted); text-transform:uppercase; letter-spacing:.6px; font-weight:700; }
+  .pod-btn.trend { border-style:dashed; }
+  .pod-btn.on { background:#e3edff; border-color:#0a4fd6; color:#0a2f7a; }
+  .game-prefs { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:18px; padding-top:14px; border-top:1px solid var(--line); }
   @media (max-width:700px) { .game-prefs { grid-template-columns:1fr; } }
   .sched-list { display:flex; flex-direction:column; gap:10px; margin-top:12px; }
   .sched-item { border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:#f6f7f9; }
@@ -379,6 +391,18 @@
   .box-tags { display:flex; gap:4px; justify-content:center; flex-wrap:wrap; margin-top:3px; }
   .box-tag { background:#8a5a00; color:#fff; font-size:.6rem; font-weight:800; border-radius:6px; padding:1px 5px; }
   .box-tag.end { background:#5b3a00; }
+  /* Live Jam uses one fixed, high-contrast scheme (not the team colors) so selections always read the same:
+     on track = blue, jammer = gold, pivot = black, in the box = red */
+  body[data-tab="live"] { --home:#0a4fd6; --away:#2f353d; }
+  body[data-tab="live"] .team-home, body[data-tab="live"] .team-away { --accent:#0a4fd6; }
+  body[data-tab="live"] .team-away .team-dot { background:#2f353d; box-shadow:none; }
+  body[data-tab="live"] .team-home .team-dot { box-shadow:none; }
+  #view-live .pk.on { border:2px solid #0a4fd6; background:#e3edff; box-shadow:none; }
+  #view-live .pk.jam.on { border:2px solid #b88a00; background:#fff3c4; box-shadow:0 0 0 2px #f2b705 inset; }
+  #view-live .ab.ab-jam.act { background:#f2b705; border-color:#b88a00; color:#14181d; }
+  #view-live .ab.ab-piv.act { background:#14181d; border-color:#14181d; color:#fff; }
+  #view-live .pk.inbox { border:2px dashed #c8102e; }
+  #view-live .ab.ab-box.act { background:#c8102e; border-color:#c8102e; color:#fff; }
   .start-sit { margin-top:6px; font-size:var(--fs-sm, .8rem); font-weight:700; color:var(--muted); }
   .start-sit.warn { color:#8a1c1c; background:#fdecec; border:1px solid #e3a3a3; border-radius:8px; padding:3px 8px; }
 
@@ -504,7 +528,7 @@
         <tbody>
           <tr><td><span class="gk-ico">★</span></td><td><b>Jammer</b>: on a skater tile, makes that skater the jammer. Tap again to unset. In Jam controls, <b>★ Team</b> gives that team lead.</td></tr>
           <tr><td><span class="gk-ico" data-icon="pivot"></span></td><td><b>Pivot</b>: marks the pivot. Tap again to unset. Works on the jammer too (for star passes).</td></tr>
-                    <tr><td><span class="gk-ico" data-icon="whistle"></span></td><td><b>Penalty / in the box</b>: tap the whistle to add 1 penalty and start 30 seconds in the box. The red <b>P</b> badge shows the skater's penalties for the whole game. The box time counts down on the whistle while the jam clock runs, and the skater is released automatically at 0. Tap the whistle again to release early. If the jam ends first, the skater carries into the next jam in the same role (jammer, pivot or blocker) with the time that is left. Tap again after release for another penalty. A skater can have at most 7 penalties (fouled out, the badge turns black). Hold (or right-click) the whistle to remove a penalty added by mistake: it comes off this jam first, then off the most recent jam that has one.</td></tr>
+                    <tr><td><span class="gk-ico" data-icon="whistle"></span></td><td><b>Penalty / in the box</b>: tap the whistle to add 1 penalty and start 30 seconds in the box. Penalty counts for the whole game are on the Insights tab (Penalty tracker). The box time counts down on the whistle while the jam clock runs, and the skater is released automatically at 0. Tap the whistle again to release early. If the jam ends first, the skater carries into the next jam in the same role (jammer, pivot or blocker) with the time that is left. Tap again after release for another penalty. A skater can have at most 7 penalties (fouled out, the badge turns black). Hold (or right-click) the whistle to remove a penalty added by mistake: it comes off this jam first, then off the most recent jam that has one.</td></tr>
           <tr><td><span class="gk-ico">⏱</span></td><td><b>Lead assessed</b>: tap the moment lead is called. It locks the time-to-lead from the jam clock.</td></tr>
           <tr><td><span class="gk-ico">⭐</span></td><td><b>Star pass</b>: tick when a team passes the star to its pivot.</td></tr>
           <tr><td><span class="gk-ico">✓</span></td><td><b>Finish jam &amp; next</b>: saves the jam and starts the next one. It turns yellow and pulses when the clock reaches 2:00.</td></tr>
@@ -512,7 +536,7 @@
           <tr><td><span class="gk-ico">↶</span></td><td><b>Undo</b>: reverses your last single action (this session only).</td></tr>
           <tr><td><span class="gk-ico">⇄</span></td><td><b>Swap sides</b>: shows the teams left/right to match the official scoreboard. This device only.</td></tr>
           <tr><td><span class="gk-ico">🏁</span></td><td><b>End game</b>: moves the game to the Archive, then clears the sheet but keeps team names and rosters. Export CSV / JSON from the Archive tab.</td></tr>
-          <tr><td><span class="gk-ico box">IN BOX</span></td><td>Amber border on a skater tile: the skater is flagged as in the penalty box.</td></tr>
+          <tr><td><span class="gk-ico box">IN BOX</span></td><td>Red dashed border on a skater tile: the skater is in the penalty box. Live Jam always uses the same colors: blue = on the track, gold = jammer, black = pivot, red = in the box. A faded tile means the skater has fouled out.</td></tr>
           <tr><td><span class="gk-ico warn">Start</span></td><td>The red <b>Start:</b> line under a lineup means the jammer starts in the box or the pack has fewer than 4 blockers on the track.</td></tr>
         </tbody>
       </table>
@@ -522,6 +546,7 @@
       <h2>Setup tab</h2>
       <ul class="guide-list">
         <li><b>Team name, color, short name:</b> "Your team" is on the left. Detailed insights (blocker pairs, packs) are built for your team. The short name is used on the scoreboard and buttons.</li>
+        <li><b>Pods:</b> under each roster, tap 2 to 4 skaters and <b>Add pod</b> to save a group of blockers who skate together. Pods the app spots in this game's jams show as <b>Trend</b> with a <b>Save as pod</b> button.</li>
         <li><b>Skaters:</b> type a number and name, then <b>Add</b>, or <b>Import CSV</b> (columns: name, number). Tap ✕ to remove a skater.</li>
         <li><b>Recent rosters:</b> the drop-down at the bottom of each team loads one of the last 8 saved teams (name, last used date, skater count) into that side.</li>
         <li><b>Game type:</b> scrimmage, regulation or sanctioned. Used to filter the Archive.</li>
@@ -536,6 +561,7 @@
         <li><b>Top bar:</b> score, Period 1 / 2, Undo, Swap sides, Clear game (archives the game and resets teams) and End game (archives the game and keeps teams).</li>
         <li><b>Jam controls:</b> <b>Start jam</b> runs the clock (it stops on its own at 2:00). Tap <b>⏱ Lead assessed</b> when lead is called, then the team's <b>★</b> button, or <b>No lead</b>. You can also type the seconds. Enter each team's points for the jam and tick ⭐ star pass if it happened.</li>
         <li><b>Team cards:</b> tap skaters to put them on the track (up to 4 blockers + 1 jammer). Use ★ for the jammer and the pivot icon for the pivot. The jammer is never chosen automatically. Tap the whistle for a penalty: it adds 1 to the skater's game total and starts 30 seconds in the box.</li>
+        <li><b>Pods:</b> the Pods row at the top of each team card puts a saved pod (solid button) or a trend (dashed button: blockers who keep skating together this game) on the track in one tap. Tap again to take them off.</li>
         <li><b>Jammer exit track:</b> tap where the jammer broke out of the pack. Tap again to move the marker.</li>
         <li><b>Finish jam &amp; next:</b> saves the jam. The next lineup starts empty except for skaters still in the box, who keep their role and remaining box time. <b>Clear this jam</b> wipes the jam in progress.</li>
         <li><b>Recorded jams:</b> every saved jam with score, lead and box notes. Tap <b>✎ Edit</b> to fix one.</li>
@@ -545,7 +571,7 @@
     <div class="card">
       <h2>Insights tab</h2>
       <ul class="guide-list">
-        <li><b>Scoreboard &amp; penalties:</b> totals, margin and penalties per skater.</li>
+        <li><b>Scoreboard &amp; penalties:</b> totals, margin, and each skater's penalties out of 7 (fouled-out skaters are flagged), plus penalties by role. Includes the jam in progress.</li>
         <li><b>Jammer exit heat maps:</b> where each team's jammers break the pack.</li>
         <li><b>Jammers, lead &amp; timing:</b> points per jam, lead rate and time-to-lead.</li>
         <li><b>Start situation &amp; lead:</b> how jams that start with a jammer in the box or a short pack affect lead, plus how many skaters (and which roles) started jams in the box.</li>
@@ -597,6 +623,11 @@
               <span class="hint" style="margin:0">Columns: name, number (header row optional)</span>
             </div>
             <div class="roster-list" id="homeRoster"></div>
+            <div class="pods-sec">
+              <label class="fld">Pods</label>
+              <p class="sub">A pod is a group of 2 to 4 blockers who skate together. On Live Jam, one tap puts the whole pod on the track.</p>
+              <div id="homePods"></div>
+            </div>
           </div>
           <div class="roster-recent">
             <label class="fld" for="homeHistory">Recent rosters</label>
@@ -629,6 +660,11 @@
               <span class="hint" style="margin:0">Columns: name, number (header row optional)</span>
             </div>
             <div class="roster-list" id="awayRoster"></div>
+            <div class="pods-sec">
+              <label class="fld">Pods</label>
+              <p class="sub">A pod is a group of 2 to 4 blockers who skate together. On Live Jam, one tap puts the whole pod on the track.</p>
+              <div id="awayPods"></div>
+            </div>
           </div>
           <div class="roster-recent">
             <label class="fld" for="awayHistory">Recent rosters</label>
@@ -645,6 +681,14 @@
             <option value="sanctioned">Sanctioned game</option>
           </select>
           <p class="hint">Saved with the game so you can filter the Game Archive by type.</p>
+        </div>
+        <div>
+          <label class="fld" for="skaterSort">Skater order</label>
+          <select id="skaterSort" class="sel">
+            <option value="name">Alphabetical by name</option>
+            <option value="number">By number</option>
+          </select>
+          <p class="hint">Order of skaters on the Live Jam team cards and the rosters above.</p>
         </div>
       </div>
     </div>
@@ -928,7 +972,17 @@
 const STORE_KEY = "derbyLiveStats_v1";
 const uid = () => Math.random().toString(36).slice(2, 9);
 
-const defaultSettings = () => ({ nextJamLineup: "reset" }); // legacy setting, no longer used
+const defaultSettings = () => ({ nextJamLineup: "reset", skaterSort: "name" }); // nextJamLineup: legacy, unused. skaterSort: name | number
+/* Skater order for team cards and rosters: alphabetical by name (default) or by number. */
+function sortedRoster(team) {
+  const byNum = (a, b) => (parseInt(a.number) || 0) - (parseInt(b.number) || 0) || String(a.number).localeCompare(String(b.number));
+  const byName = (a, b) => {
+    const an = (a.name || "").trim(), bn = (b.name || "").trim();
+    if (!an || !bn) return an ? -1 : bn ? 1 : byNum(a, b);   // skaters without a name go last
+    return an.localeCompare(bn, undefined, { sensitivity: "base" }) || byNum(a, b);
+  };
+  return state.teams[team].roster.slice().sort(state.settings.skaterSort === "number" ? byNum : byName);
+}
 
 const defaultState = () => ({
   teams: {
@@ -954,6 +1008,7 @@ function normalizeState(s) {
   if (s.current) ["home", "away"].forEach(t => { const c = s.current[t]; if (c) { c.boxStart = c.boxStart || {}; c.inBox = c.inBox || Object.assign({}, c.boxEnd || {}); delete c.boxEnd;
     for (const id in c.inBox) if (typeof c.inBox[id] !== "object") c.inBox[id] = { remainingMs: typeof c.inBox[id] === "number" ? c.inBox[id] : BOX_MS, startedAtJamMs: 0 }; } });
   if (s.gameTitle === undefined) s.gameTitle = null;
+  ["home", "away"].forEach(t => { if (s.teams[t] && !Array.isArray(s.teams[t].pods)) s.teams[t].pods = []; });
   ["home", "away"].forEach(t => { if (s.teams[t] && s.teams[t].short === undefined) s.teams[t].short = ""; });
   // games saved with the old green/orange default colors move to the new blue/charcoal defaults
   const OLD_HOME = ["#1f8a52", "#7dbd8e", "#22e0c4"], OLD_AWAY = ["#d0761d", "#cb9f52", "#ff8a3d"];
@@ -1146,6 +1201,7 @@ function renderSetup() {
   $("homeShort").value = state.teams.home.short || "";
   $("awayShort").value = state.teams.away.short || "";
   $("gameType").value = state.gameType;
+  $("skaterSort").value = state.settings.skaterSort || "name";
   $("homeColor").value = state.teams.home.color;
   $("awayColor").value = state.teams.away.color;
   renderSwatches();
@@ -1157,11 +1213,12 @@ function renderSetup() {
 }
 
 function renderRoster(team) {
+  renderPods(team);
   const wrap = $(team + "Roster");
   const r = state.teams[team].roster;
   if (!r.length) { wrap.innerHTML = '<p class="empty">No skaters yet.</p>'; return; }
   wrap.innerHTML = "";
-  r.slice().sort((a,b)=> (parseInt(a.number)||0)-(parseInt(b.number)||0)).forEach(s => {
+  sortedRoster(team).forEach(s => {
     const c = document.createElement("div");
     c.className = "chip-skater";
     c.innerHTML = `<span class="num">#${escapeHtml(s.number)}</span><span>${escapeHtml(s.name||"")}</span><span class="x" title="Remove">✕</span>`;
@@ -1180,6 +1237,7 @@ $("homeName").addEventListener("input", e => { state.teams.home.name = e.target.
 $("awayName").addEventListener("input", e => { state.teams.away.name = e.target.value; save("name-away"); refreshNames(); });
 $("pairMin").addEventListener("change", renderPairTable);
 $("gameType").addEventListener("change", e => { state.gameType = e.target.value; save(); toast("Saved"); });
+$("skaterSort").addEventListener("change", e => { state.settings.skaterSort = e.target.value; save(); renderRoster("home"); renderRoster("away"); toast("Saved"); });
 $("homeShort").addEventListener("input", e => { state.teams.home.short = e.target.value.trim(); save("short-home"); refreshNames(); });
 $("awayShort").addEventListener("input", e => { state.teams.away.short = e.target.value.trim(); save("short-away"); refreshNames(); });
 $("homeColor").addEventListener("input", e => setTeamColor("home", e.target.value, true));
@@ -1621,9 +1679,159 @@ function refreshScores() {
 }
 
 /* ----------------------------- Lineup (jammer + blockers in one pool) ----------------------------- */
+/* ----------------------------- Pods ----------------------------- */
+const podDraft = { home: new Set(), away: new Set() };   // skaters picked in the Setup pod builder
+function teamPods(team) {
+  // drop removed skaters; a pod needs at least 2 skaters
+  const ids = new Set(state.teams[team].roster.map(s => s.id));
+  const t = state.teams[team];
+  t.pods = (t.pods || []).map(p => Object.assign({}, p, { members: p.members.filter(id => ids.has(id)) })).filter(p => p.members.length >= 2);
+  return t.pods;
+}
+const podKey = (members) => members.slice().sort().join(",");
+function podNums(team, members) {
+  return members.map(id => { const s = skater(team, id); return s ? "#" + s.number : "?"; }).join(" ");
+}
+/* Pod trends from this game's recorded jams: groups of 2-4 blockers who (almost) always skate together. */
+function podTrends(team) {
+  const appear = {}, combos = {};
+  const subsets = (arr, k, start = 0, cur = [], out = []) => {
+    if (cur.length === k) { out.push(cur.slice()); return out; }
+    for (let i = start; i < arr.length; i++) { cur.push(arr[i]); subsets(arr, k, i + 1, cur, out); cur.pop(); }
+    return out;
+  };
+  for (const j of state.jams) {
+    const b = [...new Set((j[team].blockers || []).filter(id => id && id !== j[team].jammer))].sort();
+    b.forEach(id => appear[id] = (appear[id] || 0) + 1);
+    for (let k = 2; k <= Math.min(4, b.length); k++) subsets(b, k).forEach(s => { const key = s.join(","); combos[key] = (combos[key] || 0) + 1; });
+  }
+  let c = Object.entries(combos)
+    .map(([k, n]) => { const members = k.split(","); return { members, n, rate: n / Math.max(...members.map(id => appear[id])) }; })
+    .filter(x => x.n >= 3 && x.rate >= 0.75 && x.members.every(id => skater(team, id)));
+  // keep the biggest group: drop a group when a bigger group containing it skated together nearly as often
+  c = c.filter(x => !c.some(y => y.members.length > x.members.length && x.members.every(id => y.members.includes(id)) && y.n >= x.n * 0.8));
+  const saved = new Set((state.teams[team].pods || []).map(p => podKey(p.members)));
+  return c.filter(x => !saved.has(podKey(x.members)))
+          .sort((a, b) => b.members.length - a.members.length || b.n - a.n || b.rate - a.rate)
+          .slice(0, 3);
+}
+/* Live Jam: one tap puts the whole pod on the track (as blockers). Tap again when all are on to take them off. */
+function applyPod(team, members) {
+  const cur = state.current[team];
+  const ids = members.filter(id => skater(team, id));
+  const onTrack = id => cur.jammer === id || cur.blockers.includes(id);
+  if (ids.every(onTrack)) {
+    cur.blockers = cur.blockers.filter(id => !ids.includes(id));
+    if (cur.pivot && ids.includes(cur.pivot) && cur.jammer !== cur.pivot) cur.pivot = null;
+    lineupChanged(); toast("Pod taken off the track"); return;
+  }
+  let added = 0, skipped = 0;
+  ids.forEach(id => {
+    if (onTrack(id)) return;
+    if (cur.blockers.length + (cur.jammer ? 1 : 0) < 5) { cur.blockers.push(id); added++; } else skipped++;
+  });
+  lineupChanged();
+  toast(skipped ? `Pod: added ${added}, ${skipped} didn't fit (lineup is full)` : `Pod added · ${podNums(team, ids)}`);
+}
+function podRow(team) {
+  const pods = teamPods(team), trends = podTrends(team);
+  if (!pods.length && !trends.length) return null;
+  const cur = state.current[team];
+  const row = document.createElement("div");
+  row.className = "pod-row";
+  row.innerHTML = `<span class="pl2">Pods</span>`;
+  const mk = (label, members, trend, title) => {
+    const b = document.createElement("button");
+    const allOn = members.every(id => cur.jammer === id || cur.blockers.includes(id));
+    b.className = "btn ghost sm pod-btn" + (trend ? " trend" : "") + (allOn ? " on" : "");
+    b.textContent = label;
+    b.title = title;
+    b.addEventListener("click", () => applyPod(team, members));
+    row.appendChild(b);
+  };
+  pods.forEach(p => mk((p.name ? p.name + " · " : "") + podNums(team, p.members), p.members, false, "Saved pod: tap to put these blockers on the track"));
+  trends.forEach(x => mk("Trend · " + podNums(team, x.members), x.members, true, `Skated together in ${x.n} jams this game. Tap to put them on the track. Save it as a pod on Setup.`));
+  return row;
+}
+/* Setup: list saved pods, suggested pods from trends, and a builder for new ones. */
+function renderPods(team) {
+  const box = $(team + "Pods");
+  if (!box) return;
+  const t = state.teams[team];
+  const pods = teamPods(team);
+  box.innerHTML = "";
+  const list = document.createElement("div");
+  list.className = "pod-list";
+  pods.forEach(p => {
+    const it = document.createElement("div");
+    it.className = "pod-item";
+    it.innerHTML = `<span class="pn">${escapeHtml(p.name || "Pod")}</span><span class="pm">${escapeHtml(podNums(team, p.members))}</span><span class="spacer"></span>`;
+    const x = document.createElement("button");
+    x.className = "btn ghost sm"; x.textContent = "✕ Remove"; x.title = "Delete this pod";
+    x.addEventListener("click", () => { t.pods = t.pods.filter(q => q.id !== p.id); save(); renderPods(team); });
+    it.appendChild(x);
+    list.appendChild(it);
+  });
+  podTrends(team).forEach(tr => {
+    const it = document.createElement("div");
+    it.className = "pod-item";
+    it.style.borderStyle = "dashed";
+    it.innerHTML = `<span class="pn">Trend</span><span class="pm">${escapeHtml(podNums(team, tr.members))} · together in ${tr.n} jams</span><span class="spacer"></span>`;
+    const sv = document.createElement("button");
+    sv.className = "btn ghost sm"; sv.textContent = "Save as pod";
+    sv.addEventListener("click", () => { t.pods.push({ id: uid(), name: "", members: tr.members.slice() }); save(); renderPods(team); toast("Pod saved"); });
+    it.appendChild(sv);
+    list.appendChild(it);
+  });
+  if (!list.children.length) list.innerHTML = '<p class="empty" style="margin:0">No pods yet.</p>';
+  box.appendChild(list);
+  if (!t.roster.length) return;
+  // builder
+  const draft = podDraft[team];
+  for (const id of [...draft]) if (!skater(team, id)) draft.delete(id);
+  const bld = document.createElement("div");
+  bld.className = "pod-builder";
+  bld.innerHTML = `<div class="hint" style="margin:0">New pod: tap 2 to 4 skaters, name it (optional), then Add pod.</div>`;
+  const picks = document.createElement("div");
+  picks.className = "pod-picks";
+  sortedRoster(team).forEach(s => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn ghost sm pod-pick" + (draft.has(s.id) ? " on" : "");
+    b.textContent = "#" + s.number + (s.name ? " " + s.name : "");
+    b.addEventListener("click", () => {
+      if (draft.has(s.id)) draft.delete(s.id);
+      else if (draft.size >= 4) { toast("A pod has at most 4 blockers"); return; }
+      else draft.add(s.id);
+      renderPods(team);
+    });
+    picks.appendChild(b);
+  });
+  bld.appendChild(picks);
+  const row = document.createElement("div");
+  row.className = "row";
+  const name = document.createElement("input");
+  name.type = "text"; name.placeholder = "Pod name (optional)"; name.maxLength = 24; name.style.maxWidth = "220px";
+  name.value = podDraft[team + "Name"] || "";
+  name.addEventListener("input", () => { podDraft[team + "Name"] = name.value; });
+  const add = document.createElement("button");
+  add.className = "btn teal sm"; add.textContent = "Add pod (" + draft.size + ")";
+  add.disabled = draft.size < 2;
+  add.addEventListener("click", () => {
+    if (draft.size < 2) return;
+    const members = [...draft];
+    if (t.pods.some(p => podKey(p.members) === podKey(members))) { toast("That pod already exists"); return; }
+    t.pods.push({ id: uid(), name: name.value.trim(), members });
+    draft.clear(); podDraft[team + "Name"] = "";
+    save(); renderPods(team); toast("Pod added");
+  });
+  row.append(name, add);
+  bld.appendChild(row);
+  box.appendChild(bld);
+}
 function teamPanel(team) {
   const cur = state.current[team];
-  const roster = state.teams[team].roster.slice().sort((a,b)=>(parseInt(a.number)||0)-(parseInt(b.number)||0));
+  const roster = sortedRoster(team);
   const card = document.createElement("div");
   card.className = "card team-" + team;
 
@@ -1639,6 +1847,8 @@ function teamPanel(team) {
     card.appendChild(p);
     return card;
   }
+  const pr = podRow(team);
+  if (pr) card.appendChild(pr);
   card.appendChild(lineupPicker(team, roster, cur));
   card.appendChild(trackBlock(team));
   return card;
@@ -1660,9 +1870,10 @@ function lineupPicker(team, roster, cur) {
     const penCount = gamePenalties(team, s.id);
     const inBoxNow = !!(cur.inBox && cur.inBox[s.id]);
     const pk = document.createElement("div");
+    if (penCount >= MAX_PENALTIES) pk.title = "Fouled out (" + MAX_PENALTIES + " penalties)";
     pk.className = "pk" + (penCount >= MAX_PENALTIES ? " fouled" : "") + (inBoxNow ? " inbox" : "") + (on ? " on" : "") + (isJ ? " jam" : "") + (isPivot ? " pivot" : "");
     pk.innerHTML =
-      `<div class="n">${escapeHtml(s.number)}${penCount ? `<span class="pen-badge">P${penCount > 1 ? "×" + penCount : ""}</span>` : ""}</div>` +
+      `<div class="n">${escapeHtml(s.number)}</div>` +
       (s.name ? `<div class="nm2">${escapeHtml(s.name)}</div>` : "");
     pk.addEventListener("click", () => lineupToggle(team, s.id));
 
@@ -2172,7 +2383,7 @@ function drawTeamTrack(team) {
   const NS = "http://www.w3.org/2000/svg";
   const c = document.createElementNS(NS, "circle");
   c.setAttribute("cx", ex.x); c.setAttribute("cy", ex.y); c.setAttribute("r", "8");
-  c.setAttribute("fill", state.teams[team].color); c.setAttribute("stroke", "#fff"); c.setAttribute("stroke-width", "2");
+  c.setAttribute("fill", team === "home" ? "#0a4fd6" : "#2f353d"); c.setAttribute("stroke", "#fff"); c.setAttribute("stroke-width", "2");
   c.setAttribute("opacity", "0.95");
   layer.appendChild(c);
 }
@@ -2291,34 +2502,44 @@ function renderStatGrid() {
 function countPenalties(team) {
   let n = 0;
   for (const j of state.jams) for (const k in j[team].penalties) n += j[team].penalties[k];
+  if (!realState) for (const k in (state.current[team].penalties || {})) n += state.current[team].penalties[k];
   return n;
 }
 
 function renderPenalties() {
   const wrap = $("penBars");
+  const jams = state.jams.concat(realState ? [] : [state.current]);   // include the jam in progress
   const tally = {}; // skaterId -> count
-  for (const j of state.jams) {
-    const pens = j[penTeam].penalties || {};
-    for (const k in pens) tally[k] = (tally[k] || 0) + pens[k];
+  const role = { jammer: 0, pivot: 0, blocker: 0 };
+  let jamsWith = 0;
+  for (const j of jams) {
+    const jt = j[penTeam], pens = jt.penalties || {};
+    let any = false;
+    for (const k in pens) {
+      if (!pens[k]) continue;
+      any = true;
+      tally[k] = (tally[k] || 0) + pens[k];
+      role[jt.jammer === k ? "jammer" : jt.pivot === k ? "pivot" : "blocker"] += pens[k];
+    }
+    if (any) jamsWith++;
   }
   const entries = Object.entries(tally).sort((a,b)=>b[1]-a[1]);
   if (!entries.length) { wrap.innerHTML = '<p class="empty">No penalties logged for this team.</p>'; return; }
-  const max = entries[0][1];
-  wrap.innerHTML = "";
+  const total = entries.reduce((n, e) => n + e[1], 0);
+  wrap.innerHTML = `<p class="sub" style="margin-top:0">${total} penalt${total === 1 ? "y" : "ies"} in ${jamsWith} jam${jamsWith === 1 ? "" : "s"} · as jammer ${role.jammer} · as pivot ${role.pivot} · as blocker ${role.blocker}. A skater fouls out at ${MAX_PENALTIES}.</p>`;
   entries.forEach(([id, count]) => {
     const s = skater(penTeam, id);
     const label = s ? `#${s.number} ${s.name||""}` : "Unknown";
+    const out = count >= MAX_PENALTIES;
     const row = document.createElement("div");
     row.className = "barrow";
     row.innerHTML =
-      `<div class="lbl">${escapeHtml(label)}</div>` +
-      `<div class="bartrack"><div class="barfill" style="width:${(count/max*100)}%"></div></div>` +
-      `<div class="val">${count}</div>`;
+      `<div class="lbl">${escapeHtml(label)}${out ? ' <b style="color:#c8102e">FOULED OUT</b>' : ""}</div>` +
+      `<div class="bartrack"><div class="barfill" style="width:${Math.min(100, count / MAX_PENALTIES * 100)}%${out ? ";background:#c8102e" : ""}"></div></div>` +
+      `<div class="val">${count}/${MAX_PENALTIES}</div>`;
     wrap.appendChild(row);
   });
-}
-
-/* Heat map: aggregate exits across finished jams (+ current) */
+}/* Heat map: aggregate exits across finished jams (+ current) */
 function renderHeat(svg, team) {
   drawTrackBase(svg);
   const layer = $(svg.id + "-layer");
@@ -2917,8 +3138,8 @@ $("importFile").addEventListener("change", (e) => {
 $("btnClearSkaters").addEventListener("click", () => {
   if (!confirm("Clear ALL skaters from both rosters? Team names and any recorded jams are kept.")) return;
   rememberRosters();
-  state.teams.home.roster = [];
-  state.teams.away.roster = [];
+  state.teams.home.roster = []; state.teams.home.pods = [];
+  state.teams.away.roster = []; state.teams.away.pods = [];
   save(); renderRoster("home"); renderRoster("away"); renderLive();
   toast("Skaters cleared");
 });
