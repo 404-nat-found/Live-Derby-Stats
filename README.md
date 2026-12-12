@@ -14,21 +14,19 @@ directly or host anywhere static (e.g. GitHub Pages).
 
 **Fast one-person input (Live Jam tab)**
 - One combined lineup per team: tap skaters onto the track (up to 5), then tap **★** for the
-  jammer and **▬** for the pivot. Lineups start empty each jam by default; a Setup option can
-  keep only skaters who got a penalty, or the whole previous lineup.
+  jammer and the circle-with-bar icon for the pivot. Lineups start empty each jam. Only skaters still in the penalty box carry into the next jam, in the same role.
 - Big **+ / −** point buttons (plus a typeable total) that stay visible at the bottom of the
   screen on phones; on wide screens they sit in the sticky jam-controls card.
-- One-tap penalties (`+P`) on any skater on the track; long-press / right-click to remove.
+- One-tap penalties with the whistle: adds 1 to the skater's game penalty count and starts 30 seconds in the box, counted on the jam clock. The skater is released automatically (or tap to release early); a skater can have at most 7 penalties; long-press / right-click removes a penalty added by mistake (from this jam first, then the most recent jam that has one).
 - Jam clock with start/stop/resume. Press **Lead assessed** to lock the time-to-lead, then pick
   the team (or type the seconds manually).
-- **Star pass** ("pass the panty") tracking.
+- **Star pass** tracking.
 - Tap the track to mark **where each jammer broke the pack**; a jammer line and pivot line
   are drawn on the home straightaway for reference.
 - **Edit any recorded jam** (including the last one) if points arrive late.
-- Period 1 / Period 2 selector. Game options (**Swap sides**, **Clear game**, **End game &
-  export**) sit together in the top bar. **Swap sides** flips the left/right layout to match
+- Period 1 / Period 2 selector. Game options (**Swap sides**, **Clear game**, **End game**) sit together in the top bar. **Swap sides** flips the left/right layout to match
   the official scoreboard without changing which team is tracked. **Clear game** saves the
-  game to the Game Archive (same as End game, without the file download), then resets scores, jams, team names, colors and rosters.
+  game to the Game Archive (same as End game), then resets scores, jams, team names, colors and rosters.
 - Optional short team names for at-a-glance areas.
 
 **Coaching insights (Insights tab), updating live**
@@ -42,14 +40,16 @@ directly or host anywhere static (e.g. GitHub Pages).
 
 **Setup**
 - Team names, rosters, and team colors (standard swatches plus a custom color picker). The last 8 rosters are kept in one shared list and can be loaded from a drop-down as either your team or the opponent.
-- **Scheduled games** (Setup tab): schedule a game from the current teams and get a scorekeeper code (K...) and a viewer code (V...). A K code opens the game as scorekeeper on any device; a V code watches live.
-- **Undo** button on Setup and Live Jam reverses the last single action (history is kept for the current session only).
+- **Scheduled games** (Setup tab): schedule a game from the current teams and get a scorekeeper code (K...) and a viewer code (V...). A K code opens the game as scorekeeper on any device; a V code watches live. When it is over, tap **End game** on Live Jam (or **Complete game** on Setup): the game is saved to the Archive and removed from the list.
+- **How to use** tab: step-by-step directions for each tab plus a key for every icon and button.
+- **Penalty box tracking**: a skater still in the box when the jam ends carries into the next jam with the box time that is left. Each jam records who started it in the box (jammer, pivot, blockers) and the pack size on the track. Insights shows how those starts affect lead.
+- **Game title** from a scheduled game shows at the top of the screen while you are connected as scorekeeper or viewer. on Setup and Live Jam reverses the last single action (history is kept for the current session only).
 - **CSV roster import** per team (see format below) so you don't hand-enter 20 skaters.
 - Export a full JSON backup or a jam-by-jam CSV; import a JSON backup.
 
 **Game Archive (Archive tab)**
 - Choose a **game type** on Setup (scrimmage, regulation, sanctioned).
-- **End game & export** saves the finished game to the archive, with every jam and roster, then clears the sheet.
+- **End game** moves the finished game to the archive, with every jam and roster, then clears the sheet but keeps team names and rosters. Export CSV / JSON from the Archive tab.
 - Filter the archive by game type, reopen any game's full **Insights**, export its CSV/JSON, or delete it.
 - The archive is stored in the browser you used, so export a JSON backup if you switch devices.
 

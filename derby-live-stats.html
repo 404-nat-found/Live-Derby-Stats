@@ -48,6 +48,7 @@
     display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
   }
   .brand { display:flex; align-items:center; }
+  .hdr-game { font-size:.85rem; font-weight:800; color:var(--home); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:52vw; }
   .brand h1 { font-size: 1.05rem; font-weight: 800; letter-spacing: .3px; line-height:1.2; white-space:nowrap; }
   .score-strip { margin-left:auto; display:flex; align-items:center; gap:8px; }
   .score-pill {
@@ -134,7 +135,7 @@
   .pickgroup { margin-bottom:18px; }
   .pickgroup .pl { font-size:.68rem; color:var(--muted); text-transform:uppercase; letter-spacing:.7px; margin-bottom:6px; display:flex; gap:8px; align-items:center;}
   .pickgroup .pl .cnt { color:var(--accent); font-weight:800; }
-  /* extra spacing so the +P button, penalty badge, star and pivot bubbles that
+  /* extra spacing so the whistle button, penalty badge, star and pivot bubbles that
      overhang each square's corners never overlap neighboring squares */
   .picks { display:flex; flex-wrap:wrap; gap:20px 16px; padding-top:8px; }
   .pk {
@@ -147,6 +148,8 @@
   .pk.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 22%, #f4f6f6); box-shadow:0 0 0 2px color-mix(in srgb, var(--accent) 40%, transparent) inset; }
   .pk.jam.on { border-color: var(--gold); background: rgba(10,47,122,.16); box-shadow:0 0 0 2px rgba(10,47,122,.5) inset; }
   .pk .star { position:absolute; top:-7px; right:-6px; font-size:.8rem; filter: drop-shadow(0 1px 2px #000); }
+  .pk.fouled .pen-badge { background:#14181d; }
+  .pk.fouled { opacity:.75; }
   .pk .pen-badge { position:absolute; top:-8px; left:-6px; background: var(--red); color:#fff; font-size:.6rem; font-weight:800; border-radius:999px; padding:1px 5px; }
   .pivot-toggle { position:absolute; bottom:-8px; left:50%; transform:translateX(-50%); font-size:.55rem; background:#e6e9ea; border:1px solid var(--line); border-radius:6px; padding:0 4px; color:var(--muted);}
   .pk.pivot .pivot-toggle { background: var(--purple); color:#fff; border-color:var(--purple); }
@@ -162,6 +165,8 @@
 
   /* jam clock + lead control */
   .clock-row { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
+  #finishJam.ready { background:#f2b705; border-color:#c99700; color:#1b1b1b; box-shadow:0 0 0 4px rgba(242,183,5,.45); animation:readyPulse 1s ease-in-out infinite; }
+  @keyframes readyPulse { 50% { box-shadow:0 0 0 8px rgba(242,183,5,.15); } }
   .clock-display { font-size:2.4rem; font-weight:900; font-variant-numeric:tabular-nums; letter-spacing:1px; min-width:118px;
     color:var(--gold); background:#eef1f2; border:1px solid var(--line); border-radius:12px; padding:6px 16px; text-align:center; }
   .lead-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
@@ -276,8 +281,18 @@
   .swatch.sel { box-shadow:0 0 0 3px var(--ink); }
   .custom-color { display:flex; align-items:center; gap:10px; margin-top:8px; }
   .custom-color input[type=color] { width:44px; height:34px; padding:0; border:1px solid var(--line); border-radius:8px; background:#fff; cursor:pointer; }
-  .roster-recent { margin-top:12px; }
-  .game-prefs { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:18px; padding-top:14px; border-top:1px solid var(--line); }
+  /* ---- how-to-use tab ---- */
+  .guide-steps, .guide-list { margin:8px 0 0; padding-left:22px; line-height:1.55; }
+  .guide-steps li, .guide-list li { margin-bottom:6px; }
+  .guide-key { width:100%; border-collapse:collapse; }
+  .guide-key td { padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:middle; line-height:1.45; }
+  .guide-key td:first-child { width:70px; text-align:center; }
+  .gk-ico { display:inline-grid; place-items:center; min-width:34px; height:30px; padding:0 7px; border-radius:8px;
+    border:1px solid var(--line); background:#fff; font-weight:800; color:var(--ink); }
+  .gk-ico.pen { background:var(--red); border-color:var(--red); color:#fff; }
+  .gk-ico.box { border:2px solid #8a5a00; color:#8a5a00; font-size:.7rem; }
+  .gk-ico.warn { color:#8a1c1c; background:#fdecec; border-color:#e3a3a3; font-size:.75rem; }  .roster-recent { margin-top:12px; }
+  .game-prefs { display:grid; grid-template-columns:minmax(0,420px); gap:18px; margin-top:18px; padding-top:14px; border-top:1px solid var(--line); }
   @media (max-width:700px) { .game-prefs { grid-template-columns:1fr; } }
   .sched-list { display:flex; flex-direction:column; gap:10px; margin-top:12px; }
   .sched-item { border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:#f6f7f9; }
@@ -351,11 +366,21 @@
   .pk .pen-badge { position:static; display:inline-block; margin-left:5px; vertical-align:middle; }
   .pk-actions { display:flex; gap:5px; justify-content:center; margin-top:6px; }
   .ab { min-width:32px; height:30px; padding:0 7px; display:inline-grid; place-items:center; border-radius:8px;
-    border:1px solid var(--line); background:#fff; color:var(--ink); font-size:.82rem; font-weight:800; cursor:pointer; user-select:none; }
+    border:1px solid var(--line); background:#fff; color:var(--ink); font-size:.82rem; font-weight:800; cursor:pointer; user-select:none;
+    -webkit-user-select:none; -webkit-touch-callout:none; touch-action:manipulation; }
   .ab.act { background:#0a2f7a; border-color:#0a2f7a; color:#fff; }
   .ab-piv.act { background:#1e2422; border-color:#1e2422; color:#fff; }
-  .ab-pen { background:var(--red); border-color:var(--red); color:#fff; }
   .lineup-legend { font-size:.72rem; color:var(--muted); margin:-2px 0 8px; }
+  .box-actions { margin-top:4px; }
+  .ab-box { padding:0 6px; gap:3px; grid-auto-flow:column; }
+  .ab-box .box-left { font-size:.68rem; font-variant-numeric:tabular-nums; }
+  .pk.inbox { border-color:#8a5a00; }
+  .ab-box.act { background:#8a5a00; border-color:#8a5a00; color:#fff; }
+  .box-tags { display:flex; gap:4px; justify-content:center; flex-wrap:wrap; margin-top:3px; }
+  .box-tag { background:#8a5a00; color:#fff; font-size:.6rem; font-weight:800; border-radius:6px; padding:1px 5px; }
+  .box-tag.end { background:#5b3a00; }
+  .start-sit { margin-top:6px; font-size:var(--fs-sm, .8rem); font-weight:700; color:var(--muted); }
+  .start-sit.warn { color:#8a1c1c; background:#fdecec; border:1px solid #e3a3a3; border-radius:8px; padding:3px 8px; }
 
   /* points: one number box per team (no +/- buttons) */
   .pts-block { display:flex; gap:10px; }
@@ -447,7 +472,7 @@
 <body>
 <header class="app">
   <div class="brand">
-    <h1>Game Tracker - Live Stat Sheet</h1>
+    <div><h1>Game Tracker - Live Stat Sheet</h1><div class="hdr-game" id="hdrGame" style="display:none"></div></div>
   </div>
   <div class="hdr-sync" id="hdrSync"><span class="sync-dot" id="hdrSyncDot"></span><span id="hdrSyncText"></span></div>
   <div class="score-strip">
@@ -460,7 +485,84 @@
 <main>
   <div class="viewer-banner">👀 Viewer mode — live from the scorekeeper. Read-only.</div>
 
-  <!-- ================= SETUP ================= -->
+  <!-- ================= HOW TO USE ================= -->
+  <section class="view" id="view-guide">
+    <div class="card">
+      <h2>How to use this app</h2>
+      <p class="sub">One person keeps score on the Live Jam tab. Everything saves automatically in this browser. Work through the tabs left to right: How to use → Setup → Live Jam → Insights → Archive.</p>
+      <ol class="guide-steps">
+        <li><b>Setup:</b> name both teams, pick colors, and add skaters (or load a recent roster).</li>
+        <li><b>Live Jam:</b> for each jam, pick the lineups, run the clock, call lead, enter points, then tap <b>Finish jam &amp; next</b>.</li>
+        <li><b>Insights:</b> review stats during or after the game.</li>
+        <li><b>End game</b> when the game is over. The game moves to the <b>Archive</b>, where you can view its insights or export CSV / JSON.</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h2>Icon &amp; button key</h2>
+      <table class="guide-key">
+        <tbody>
+          <tr><td><span class="gk-ico">★</span></td><td><b>Jammer</b>: on a skater tile, makes that skater the jammer. Tap again to unset. In Jam controls, <b>★ Team</b> gives that team lead.</td></tr>
+          <tr><td><span class="gk-ico" data-icon="pivot"></span></td><td><b>Pivot</b>: marks the pivot. Tap again to unset. Works on the jammer too (for star passes).</td></tr>
+                    <tr><td><span class="gk-ico" data-icon="whistle"></span></td><td><b>Penalty / in the box</b>: tap the whistle to add 1 penalty and start 30 seconds in the box. The red <b>P</b> badge shows the skater's penalties for the whole game. The box time counts down on the whistle while the jam clock runs, and the skater is released automatically at 0. Tap the whistle again to release early. If the jam ends first, the skater carries into the next jam in the same role (jammer, pivot or blocker) with the time that is left. Tap again after release for another penalty. A skater can have at most 7 penalties (fouled out, the badge turns black). Hold (or right-click) the whistle to remove a penalty added by mistake: it comes off this jam first, then off the most recent jam that has one.</td></tr>
+          <tr><td><span class="gk-ico">⏱</span></td><td><b>Lead assessed</b>: tap the moment lead is called. It locks the time-to-lead from the jam clock.</td></tr>
+          <tr><td><span class="gk-ico">⭐</span></td><td><b>Star pass</b>: tick when a team passes the star to its pivot.</td></tr>
+          <tr><td><span class="gk-ico">✓</span></td><td><b>Finish jam &amp; next</b>: saves the jam and starts the next one. It turns yellow and pulses when the clock reaches 2:00.</td></tr>
+          <tr><td><span class="gk-ico">✎</span></td><td><b>Edit</b>: reopens a recorded jam on the Live tab. Save it or tap <b>Cancel edit</b>.</td></tr>
+          <tr><td><span class="gk-ico">↶</span></td><td><b>Undo</b>: reverses your last single action (this session only).</td></tr>
+          <tr><td><span class="gk-ico">⇄</span></td><td><b>Swap sides</b>: shows the teams left/right to match the official scoreboard. This device only.</td></tr>
+          <tr><td><span class="gk-ico">🏁</span></td><td><b>End game</b>: moves the game to the Archive, then clears the sheet but keeps team names and rosters. Export CSV / JSON from the Archive tab.</td></tr>
+          <tr><td><span class="gk-ico box">IN BOX</span></td><td>Amber border on a skater tile: the skater is flagged as in the penalty box.</td></tr>
+          <tr><td><span class="gk-ico warn">Start</span></td><td>The red <b>Start:</b> line under a lineup means the jammer starts in the box or the pack has fewer than 4 blockers on the track.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Setup tab</h2>
+      <ul class="guide-list">
+        <li><b>Team name, color, short name:</b> "Your team" is on the left. Detailed insights (blocker pairs, packs) are built for your team. The short name is used on the scoreboard and buttons.</li>
+        <li><b>Skaters:</b> type a number and name, then <b>Add</b>, or <b>Import CSV</b> (columns: name, number). Tap ✕ to remove a skater.</li>
+        <li><b>Recent rosters:</b> the drop-down at the bottom of each team loads one of the last 8 saved teams (name, last used date, skater count) into that side.</li>
+        <li><b>Game type:</b> scrimmage, regulation or sanctioned. Used to filter the Archive.</li>
+        <li><b>Scheduled games:</b> save a game ahead of time. When it is over, tap <b>🏁 End game</b> on Live Jam (or <b>✓ Complete game</b> here): the game is saved to the Archive, cleared from Live Jam and removed from this list. Each gets a <b>K</b> code (scorekeeper) and a <b>V</b> code (viewer). Enter a code under "Have a code?" on any device to join.</li>
+        <li><b>Game data:</b> export or import a backup, clear skaters, clear jams, or reset everything.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Live Jam tab</h2>
+      <ul class="guide-list">
+        <li><b>Top bar:</b> score, Period 1 / 2, Undo, Swap sides, Clear game (archives the game and resets teams) and End game (archives the game and keeps teams).</li>
+        <li><b>Jam controls:</b> <b>Start jam</b> runs the clock (it stops on its own at 2:00). Tap <b>⏱ Lead assessed</b> when lead is called, then the team's <b>★</b> button, or <b>No lead</b>. You can also type the seconds. Enter each team's points for the jam and tick ⭐ star pass if it happened.</li>
+        <li><b>Team cards:</b> tap skaters to put them on the track (up to 4 blockers + 1 jammer). Use ★ for the jammer and the pivot icon for the pivot. The jammer is never chosen automatically. Tap the whistle for a penalty: it adds 1 to the skater's game total and starts 30 seconds in the box.</li>
+        <li><b>Jammer exit track:</b> tap where the jammer broke out of the pack. Tap again to move the marker.</li>
+        <li><b>Finish jam &amp; next:</b> saves the jam. The next lineup starts empty except for skaters still in the box, who keep their role and remaining box time. <b>Clear this jam</b> wipes the jam in progress.</li>
+        <li><b>Recorded jams:</b> every saved jam with score, lead and box notes. Tap <b>✎ Edit</b> to fix one.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Insights tab</h2>
+      <ul class="guide-list">
+        <li><b>Scoreboard &amp; penalties:</b> totals, margin and penalties per skater.</li>
+        <li><b>Jammer exit heat maps:</b> where each team's jammers break the pack.</li>
+        <li><b>Jammers, lead &amp; timing:</b> points per jam, lead rate and time-to-lead.</li>
+        <li><b>Start situation &amp; lead:</b> how jams that start with a jammer in the box or a short pack affect lead, plus how many skaters (and which roles) started jams in the box.</li>
+        <li><b>Star pass, blockers, pairings &amp; packs:</b> which skaters and combinations do best. The pairing heat map has a minimum-jams filter.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Archive tab &amp; sharing</h2>
+      <ul class="guide-list">
+        <li><b>Archive:</b> every game you end or clear is saved here. Filter by game type and open any game to see its full insights.</li>
+        <li><b>Viewers:</b> share the <b>V</b> code or viewer link. Viewers see live updates read-only.</li>
+        <li><b>Changing scorekeeper:</b> enter the <b>K</b> code on the new device. Only one device should keep score at a time.</li>
+        <li><b>Storage:</b> data lives in this browser only. Export before switching devices or clearing browser data.</li>
+      </ul>
+    </div>
+  </section>  <!-- ================= SETUP ================= -->
   <section class="view" id="view-setup">
     <div class="card">
       <div class="row" style="justify-content:space-between; align-items:flex-start; flex-wrap:nowrap">
@@ -544,16 +646,8 @@
           </select>
           <p class="hint">Saved with the game so you can filter the Game Archive by type.</p>
         </div>
-        <div>
-          <label class="fld" for="nextJamLineup">After “Finish jam”, the next lineup starts…</label>
-          <select id="nextJamLineup" class="sel">
-            <option value="reset">Empty — pick fresh each jam</option>
-            <option value="penalized">With only skaters who got a penalty</option>
-            <option value="all">With the whole previous lineup</option>
-          </select>
-          <p class="hint">“Swap sides” on the Live tab is separate and only changes this device’s display.</p>
-        </div>
-      </div>    </div>
+      </div>
+    </div>
 
     <div class="card" id="schedCard">
       <h2>Scheduled games <span class="tag">Codes</span></h2>
@@ -626,7 +720,7 @@
           <button class="btn ghost sm js-undo" id="undoBtnLive" title="Undo the last action">↶ Undo</button>
           <button class="btn ghost sm" id="swapSides" title="Show the teams left/right the way the official scoreboard does">⇄ Swap sides</button>
           <button class="btn danger sm" id="clearGameTop">Clear game</button>
-          <button class="btn sm" id="endGame">🏁 End game &amp; export</button>
+          <button class="btn sm" id="endGame">🏁 End game</button>
         </div>
       </div>
       <p class="hint" id="setupWarn" style="display:none; color:var(--gold)">Add skaters to both teams on the Setup tab first.</p>
@@ -691,7 +785,7 @@
   <section class="view" id="view-archive">
     <div class="card">
       <h2>Game archive <span class="tag" id="archiveCount">0</span></h2>
-      <p class="sub">Every game you finish with “End game &amp; export” is saved here with its full insights. The archive is stored in this browser only.</p>
+      <p class="sub">Every game you finish with “End game” is saved here with its full insights. The archive is stored in this browser only.</p>
       <div class="row">
         <label class="fld" for="archiveFilter" style="margin:0">Show</label>
         <select id="archiveFilter" class="sel" style="max-width:240px">
@@ -757,8 +851,15 @@
     </div>
 
     <div class="card">
+      <h2>Start situation &amp; lead <span class="tag">Your team</span></h2>
+      <p class="sub">How the jam starts (jammer in the penalty box, fewer than 4 blockers on the track) and what it does to lead. A jam can fall in more than one row.</p>
+      <div id="startSitTable"></div>
+      <div id="boxRoleTable" style="margin-top:12px"></div>
+      <p class="hint" id="boxEndNote"></p>
+    </div>
+    <div class="card">
       <h2>Star pass impact <span class="tag">Your team</span></h2>
-      <p class="sub">Passing the panty to your pivot — how often, and how it pays off vs. jams without it.</p>
+      <p class="sub">Passing the star to your pivot — how often, and how it pays off vs. jams without it.</p>
       <div class="stat-grid" id="spStatGrid"></div>
       <div id="spPivotTable" style="margin-top:12px"></div>
     </div>
@@ -808,6 +909,7 @@
 </main>
 
 <nav class="tabs">
+  <button data-tab="guide">How to use</button>
   <button data-tab="setup">Setup</button>
   <button class="on" data-tab="live">Live Jam</button>
   <button data-tab="insights">Insights</button>
@@ -826,7 +928,7 @@
 const STORE_KEY = "derbyLiveStats_v1";
 const uid = () => Math.random().toString(36).slice(2, 9);
 
-const defaultSettings = () => ({ nextJamLineup: "reset" }); // reset | penalized | all
+const defaultSettings = () => ({ nextJamLineup: "reset" }); // legacy setting, no longer used
 
 const defaultState = () => ({
   teams: {
@@ -849,6 +951,9 @@ function normalizeState(s) {
   if (s.editing === undefined) s.editing = null;
   if (!s.gameType) s.gameType = "regulation";
   if (s.gameStartedAt === undefined) s.gameStartedAt = null;
+  if (s.current) ["home", "away"].forEach(t => { const c = s.current[t]; if (c) { c.boxStart = c.boxStart || {}; c.inBox = c.inBox || Object.assign({}, c.boxEnd || {}); delete c.boxEnd;
+    for (const id in c.inBox) if (typeof c.inBox[id] !== "object") c.inBox[id] = { remainingMs: typeof c.inBox[id] === "number" ? c.inBox[id] : BOX_MS, startedAtJamMs: 0 }; } });
+  if (s.gameTitle === undefined) s.gameTitle = null;
   ["home", "away"].forEach(t => { if (s.teams[t] && s.teams[t].short === undefined) s.teams[t].short = ""; });
   // games saved with the old green/orange default colors move to the new blue/charcoal defaults
   const OLD_HOME = ["#1f8a52", "#7dbd8e", "#22e0c4"], OLD_AWAY = ["#d0761d", "#cb9f52", "#ff8a3d"];
@@ -858,28 +963,56 @@ function normalizeState(s) {
 }
 
 function freshJam(prev) {
-  const base = () => ({ jammer: null, pivot: null, blockers: [], points: 0, lead: false, leadTime: null, starPass: false, penalties: {}, exit: null });
+  const base = () => ({ jammer: null, pivot: null, blockers: [], points: 0, lead: false, leadTime: null, starPass: false, penalties: {}, exit: null, boxStart: {}, inBox: {} });
   const j = { home: base(), away: base(), leadAssessed: null, timer: { running: false, startedAt: null, accumMs: 0 } };
-  if (prev) {
-    // What carries into the next jam depends on the "next jam lineup" setting.
-    const mode = (state && state.settings && state.settings.nextJamLineup) || "reset";
-    for (const t of ["home", "away"]) {
-      if (mode === "all") {
-        j[t].jammer = prev[t].jammer;
-        j[t].pivot = prev[t].pivot;
-        j[t].blockers = [...prev[t].blockers];
-      } else if (mode === "penalized") {
-        const pen = prev[t].penalties || {};
-        if (prev[t].jammer && pen[prev[t].jammer]) j[t].jammer = prev[t].jammer;
-        j[t].blockers = prev[t].blockers.filter(id => pen[id]);
-        if (prev[t].pivot && (j[t].jammer === prev[t].pivot || j[t].blockers.includes(prev[t].pivot))) j[t].pivot = prev[t].pivot;
-      }
-      // "reset": leave the lineup empty
-    }
-  }
+  if (prev) carryBox(j, prev);   // skaters still in the penalty box start the next jam there
+  if (prev) carryBoxLineup(j, prev);   // anyone still in the box rolls over in the same role
   return j;
 }
 
+/* Skaters flagged "in box at jam end" start the next jam in the box. */
+function carryBox(j, prev) {
+  for (const t of ["home", "away"]) {
+    const src = prev[t].boxEnd || {};
+    j[t].boxStart = {}; j[t].inBox = {};
+    for (const id in src) if (src[id]) {
+      j[t].boxStart[id] = true;
+      j[t].inBox[id] = { remainingMs: typeof src[id] === "number" ? src[id] : BOX_MS, startedAtJamMs: 0 };   // finishes the rest of the 30 s
+    }
+  }
+}
+/* What the jam looks like at the whistle for one team: is the jammer in the box, how many blockers are on the track. */
+/* Only skaters flagged with the whistle carry into the next jam, each in the same role (jammer / pivot / blocker).
+   Everyone else starts the next jam unselected. */
+function carryBoxLineup(j, prev) {
+  for (const t of ["home", "away"]) {
+    const src = prev[t].boxEnd || {};
+    for (const id in src) {
+      if (!src[id]) continue;
+      if (prev[t].jammer === id) j[t].jammer = id;
+      else if ((prev[t].blockers || []).includes(id)) {
+        if (!j[t].blockers.includes(id) && j[t].blockers.length + (j[t].jammer ? 1 : 0) < 5) j[t].blockers.push(id);
+        else if (!j[t].blockers.includes(id)) continue;
+      } else continue;
+      if (prev[t].pivot === id) j[t].pivot = id;
+    }
+  }
+}function startInfo(jt) {
+  const bs = jt.boxStart || {};
+  const bl = jt.blockers || [];
+  const hasLineup = !!(jt.jammer || bl.length);
+  const jammerBox = !!(jt.jammer && bs[jt.jammer]);
+  const pivotBox = !!(jt.pivot && bs[jt.pivot]);                                   // pivot may also be the jammer
+  const blockerBox = bl.filter(id => bs[id] && id !== jt.pivot).length;            // non-pivot blockers in the box
+  const pack = bl.filter(id => !bs[id]).length;                                    // blockers (incl. pivot) on the track at the whistle
+  const boxed = bl.filter(id => bs[id]).length;
+  const roles = [];
+  if (jammerBox) roles.push("jammer");
+  if (pivotBox) roles.push("pivot");
+  if (blockerBox) roles.push(blockerBox + " blocker" + (blockerBox > 1 ? "s" : ""));
+  const total = (jammerBox ? 1 : 0) + boxed;
+  return { hasLineup, jammerBox, pivotBox, blockerBox, pack, boxed, total, roles, short: hasLineup && pack < 4 };
+}
 let state = load();
 const ARCHIVE_KEY = "derbyArchive_v1";   // finished games live here, separate from the in-progress game
 let archive = loadArchive();
@@ -1012,7 +1145,6 @@ function renderSetup() {
   $("awayName").value = state.teams.away.name;
   $("homeShort").value = state.teams.home.short || "";
   $("awayShort").value = state.teams.away.short || "";
-  $("nextJamLineup").value = state.settings.nextJamLineup;
   $("gameType").value = state.gameType;
   $("homeColor").value = state.teams.home.color;
   $("awayColor").value = state.teams.away.color;
@@ -1050,7 +1182,6 @@ $("pairMin").addEventListener("change", renderPairTable);
 $("gameType").addEventListener("change", e => { state.gameType = e.target.value; save(); toast("Saved"); });
 $("homeShort").addEventListener("input", e => { state.teams.home.short = e.target.value.trim(); save("short-home"); refreshNames(); });
 $("awayShort").addEventListener("input", e => { state.teams.away.short = e.target.value.trim(); save("short-away"); refreshNames(); });
-$("nextJamLineup").addEventListener("change", e => { state.settings.nextJamLineup = e.target.value; save(); toast("Saved"); });
 $("homeColor").addEventListener("input", e => setTeamColor("home", e.target.value, true));
 $("awayColor").addEventListener("input", e => setTeamColor("away", e.target.value, true));
 
@@ -1257,7 +1388,14 @@ document.querySelectorAll(".csvRoster").forEach(input => {
   });
 });
 
+function updateGameTitle() {
+  const el = $("hdrGame");
+  const title = (syncClient && state.gameTitle) ? state.gameTitle : "";
+  el.textContent = title; el.title = title;
+  el.style.display = title ? "block" : "none";
+}
 function refreshNames() {
+  updateGameTitle();
   $("stripHomeName").textContent = teamShort("home");
   $("stripAwayName").textContent = teamShort("away");
   $("liveHomeName").textContent = teamShort("home");
@@ -1308,9 +1446,23 @@ function jamTimer() {
   if (!state.current.timer) state.current.timer = { running:false, startedAt:null, accumMs:0 };
   return state.current.timer;
 }
+const PIVOT_SVG = `<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" style="display:block"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="1" y="6.6" width="14" height="2.8" fill="currentColor"/></svg>`;
+const WHISTLE_SVG = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style="display:block"><path fill="currentColor" fill-rule="evenodd" d="M2 8H13L16.5 10.03A6 6 0 1 1 10 16V14H2Z M16 13.8a2.2 2.2 0 1 0 0 4.4a2.2 2.2 0 1 0 0-4.4Z"/><circle cx="13" cy="4.6" r="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;
+const JAM_MAX_MS = 120000;   // a jam lasts at most 2:00
 function jamElapsedMs() {
   const t = jamTimer();
-  return t.accumMs + (t.running && t.startedAt ? (Date.now() - t.startedAt) : 0);
+  return Math.min(JAM_MAX_MS, t.accumMs + (t.running && t.startedAt ? (Date.now() - t.startedAt) : 0));
+}
+/* At 2:00 the clock stops itself and the Finish jam button lights up. */
+function checkClockCap() {
+  const t = jamTimer();
+  if (t.running && jamElapsedMs() >= JAM_MAX_MS) {
+    t.accumMs = JAM_MAX_MS; t.running = false; t.startedAt = null;
+    save(); renderClockUI(); toast("2:00 · jam time is up");
+    return;
+  }
+  const fb = $("finishJam");
+  if (fb) fb.classList.toggle("ready", jamElapsedMs() >= JAM_MAX_MS);
 }
 function fmtClock(ms) {
   const s = Math.floor(ms / 1000);
@@ -1325,7 +1477,10 @@ function fmtLeadTime(sec) {
 function renderClockUI() {
   const t = jamTimer();
   $("jamClock").textContent = fmtClock(jamElapsedMs());
-  $("clockToggle").textContent = t.running ? "Stop" : (t.accumMs > 0 ? "Resume" : "Start jam");
+  const atMax = jamElapsedMs() >= JAM_MAX_MS;
+  $("clockToggle").disabled = atMax && !t.running;
+  $("clockToggle").textContent = t.running ? "Stop" : (atMax ? "2:00 reached" : (t.accumMs > 0 ? "Resume" : "Start jam"));
+  $("finishJam").classList.toggle("ready", atMax);
   $("clockToggle").classList.toggle("gold", t.running);
   $("clockToggle").classList.toggle("teal", !t.running);
 
@@ -1344,6 +1499,7 @@ function renderClockUI() {
   updateLeadStatus();
 
   ensureClockTicking();
+  if (t.running) checkClockCap();
 }
 /* The locked time-to-lead for this jam: the assessed time, or (older data) the lead team's time. */
 function leadTeamNow() { const c = state.current; return c.home.lead ? "home" : (c.away.lead ? "away" : null); }
@@ -1363,7 +1519,7 @@ function updateLeadStatus() {
 function ensureClockTicking() {
   const running = jamTimer().running;
   if (running && !clockInterval) {
-    clockInterval = setInterval(() => { $("jamClock").textContent = fmtClock(jamElapsedMs()); }, 100);
+    clockInterval = setInterval(() => { $("jamClock").textContent = fmtClock(jamElapsedMs()); checkClockCap(); boxTick(); }, 100);
   } else if (!running && clockInterval) {
     clearInterval(clockInterval); clockInterval = null;
   }
@@ -1375,6 +1531,7 @@ $("clockToggle").addEventListener("click", () => {
   save(); renderClockUI();
 });
 $("clockReset").addEventListener("click", () => {
+  rebaseBox(jamElapsedMs());
   state.current.timer = { running:false, startedAt:null, accumMs:0 };
   save(); renderClockUI(); toast("Clock reset");
 });
@@ -1424,11 +1581,11 @@ $("leadTimeInput").addEventListener("input", () => {
   save("leadtime");
   updateLeadStatus();
 });
-// Clear game (top of Live): save the game to the Game Archive (same as End game, minus the file download),
+// Clear game (top of Live): save the game to the Game Archive (same as End game),
 // then reset score, jams, team names, colors and rosters
 $("clearGameTop").addEventListener("click", () => {
   const onBoard = state.jams.length > 0 || currentJamHasData(state.current);
-  const msg = (onBoard ? "This game will be saved to the Game Archive first (the same as “End game & export”, without the file download).\n\n" : "") +
+  const msg = (onBoard ? "This game will be saved to the Game Archive first (the same as “End game”).\n\n" : "") +
     "Then everything is reset: score, jams, team names, team colors and rosters.\n(The 3 most recent rosters stay available on Setup.)\n\nClear the game?";
   if (!confirm(msg)) return;
   // never lose a jam that's mid-edit: save it or put it back first
@@ -1491,8 +1648,7 @@ function lineupPicker(team, roster, cur) {
   const g = document.createElement("div");
   g.className = "pickgroup";
   const count = (cur.jammer ? 1 : 0) + cur.blockers.length;
-  g.innerHTML = `<div class="pl">Lineup — tap a skater to put them on the track <span class="cnt">${count}/5</span></div>` +
-                `<div class="lineup-legend">★ jammer &nbsp;·&nbsp; ▬ pivot &nbsp;·&nbsp; +P penalty (hold to remove)</div>`;
+  g.innerHTML = `<div class="pl">Lineup — tap a skater to put them on the track <span class="cnt">${count}/5</span></div>`;
   const picks = document.createElement("div");
   picks.className = "picks";
 
@@ -1501,10 +1657,10 @@ function lineupPicker(team, roster, cur) {
     const isB = cur.blockers.includes(s.id);
     const on = isJ || isB;
     const isPivot = on && cur.pivot === s.id;
-    const penCount = cur.penalties[s.id] || 0;
-
+    const penCount = gamePenalties(team, s.id);
+    const inBoxNow = !!(cur.inBox && cur.inBox[s.id]);
     const pk = document.createElement("div");
-    pk.className = "pk" + (on ? " on" : "") + (isJ ? " jam" : "") + (isPivot ? " pivot" : "");
+    pk.className = "pk" + (penCount >= MAX_PENALTIES ? " fouled" : "") + (inBoxNow ? " inbox" : "") + (on ? " on" : "") + (isJ ? " jam" : "") + (isPivot ? " pivot" : "");
     pk.innerHTML =
       `<div class="n">${escapeHtml(s.number)}${penCount ? `<span class="pen-badge">P${penCount > 1 ? "×" + penCount : ""}</span>` : ""}</div>` +
       (s.name ? `<div class="nm2">${escapeHtml(s.name)}</div>` : "");
@@ -1524,70 +1680,168 @@ function lineupPicker(team, roster, cur) {
       // pivot button stays available for everyone on the track, including the jammer
       const pb = document.createElement("span");
       pb.className = "ab ab-piv" + (isPivot ? " act" : "");
-      pb.textContent = "▬";
+      pb.innerHTML = PIVOT_SVG;
       pb.title = isPivot ? "Pivot (tap to unset)" : "Make pivot";
       pb.addEventListener("click", (ev) => { ev.stopPropagation(); setPivot(team, s.id); });
       actions.appendChild(pb);
 
-      const penBtn = document.createElement("span");
-      penBtn.className = "ab ab-pen";
-      penBtn.textContent = "+P";
-      penBtn.title = "Tap: add penalty · Long-press / right-click: remove";
-      let pt, longPressed = false;
-      penBtn.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        if (longPressed) { longPressed = false; return; }
-        cur.penalties[s.id] = (cur.penalties[s.id] || 0) + 1;
-        save(); renderLiveTeamsOnly();
-        toast("Penalty · #" + s.number);
-      });
-      penBtn.addEventListener("contextmenu", (ev) => { ev.preventDefault(); ev.stopPropagation(); removePenalty(cur, s); });
-      penBtn.addEventListener("pointerdown", () => {
-        longPressed = false;
-        pt = setTimeout(() => { longPressed = true; removePenalty(cur, s); }, 550);
-      });
-      ["pointerup","pointerleave","pointercancel"].forEach(evn => penBtn.addEventListener(evn, () => clearTimeout(pt)));
-      actions.appendChild(penBtn);
-
+      actions.appendChild(boxBtn(team, s.id, inBoxNow));
       pk.appendChild(actions);
+    }
+    if (!on && inBoxNow) {   // off-track skaters who are still flagged keep the whistle so it can be cleared
+      const bx = document.createElement("div");
+      bx.className = "pk-actions";
+      bx.appendChild(boxBtn(team, s.id, inBoxNow));
+      pk.appendChild(bx);
     }
     picks.appendChild(pk);
   });
   g.appendChild(picks);
+  const si = startInfo(cur);
+  if (si.hasLineup) {
+    const note = document.createElement("div");
+    const bad = si.jammerBox || si.short;
+    note.className = "start-sit" + (bad ? " warn" : "");
+    note.textContent = "Start: " + (si.total ? si.total + " in the box (" + si.roles.join(", ") + ")" : "nobody in the box") + " · pack " + si.pack + "/4 on track" + (si.jammerBox ? " · JAMMER STARTS IN BOX" : "");
+    g.appendChild(note);
+  }
   return g;
 }
+const BOX_MS = 30000;   // penalty time, counted on the jam clock
+const MAX_PENALTIES = 7; // a skater fouls out at 7
+function gamePenalties(team, id) {   // penalties for the whole game (recorded jams + this jam)
+  let n = state.current[team].penalties[id] || 0;
+  for (const j of state.jams) n += (j[team].penalties || {})[id] || 0;
+  return n;
+}
+function boxLeftMs(e, nowMs) {
+  if (!e || typeof e !== "object") return BOX_MS;
+  return Math.max(0, e.remainingMs - Math.max(0, nowMs - (e.startedAtJamMs || 0)));
+}
+function fmtBoxLeft(ms) { return ":" + String(Math.ceil(ms / 1000)).padStart(2, "0"); }
+/* The team card is redrawn after a removal, so the click that ends the long-press lands on the NEW whistle
+   button and would add the penalty right back. Swallow that one click. */
+let lastHoldAt = 0, swallowClick = false;
+document.addEventListener("pointerdown", () => { swallowClick = false; }, true);   // a new tap starts fresh
+document.addEventListener("click", (ev) => {
+  if (swallowClick) { swallowClick = false; ev.stopPropagation(); ev.preventDefault(); }
+}, true);
+function holdRemove(team, id) {
+  lastHoldAt = Date.now();
+  swallowClick = true;   // the click from this same press/hold is ignored
+  if (navigator.vibrate) { try { navigator.vibrate(30); } catch (e) {} }
+  undoPenalty(team, id);
+}
+function boxBtn(team, id, active) {
+  const b = document.createElement("span");
+  b.className = "ab ab-box" + (active ? " act" : "");
+  b.innerHTML = WHISTLE_SVG + (active ? `<span class="box-left" data-bt="${team}" data-bid="${id}">${fmtBoxLeft(boxLeftMs(state.current[team].inBox[id], jamElapsedMs()))}</span>` : "");
+  b.title = active ? "In the box. Released after 30 seconds of jam clock, or tap to release now. Hold / right-click to remove a penalty added by mistake."
+                   : "Tap for a penalty: adds 1 to this skater's count and starts 30 seconds in the box";
+  b.setAttribute("aria-label", active ? "In the box, tap to release" : "Penalty");
+  let pt;
+  b.addEventListener("click", (ev) => { ev.stopPropagation(); toggleBox(team, id); });
+  b.addEventListener("contextmenu", (ev) => {
+    ev.preventDefault(); ev.stopPropagation();
+    if (Date.now() - lastHoldAt < 1200) return;   // phones fire this as well as the long-press
+    holdRemove(team, id);
+  });
+  b.addEventListener("pointerdown", (ev) => {
+    if (ev.button > 0) return;                    // right-click is handled by contextmenu
+    clearTimeout(pt);
+    pt = setTimeout(() => holdRemove(team, id), 550);
+  });
+  ["pointerup", "pointerleave", "pointercancel"].forEach(evn => b.addEventListener(evn, () => clearTimeout(pt)));
+  return b;
+}
+/* Whistle tap: not in the box -> +1 penalty and 30 s in the box. In the box -> release now. */
+function toggleBox(team, id) {
+  const cur = state.current[team];
+  const m = cur.inBox || (cur.inBox = {});
+  const s = skater(team, id);
+  const tm = state.current.timer;
+  const preStart = !state.editing && !(tm && (tm.running || tm.accumMs > 0));   // before the whistle: also counts as starting in the box
+  const bs = cur.boxStart || (cur.boxStart = {});
+  if (m[id]) {
+    delete m[id];
+    if (preStart) delete bs[id];
+    toast("Released · #" + (s ? s.number : "?"));
+  } else {
+    if (gamePenalties(team, id) >= MAX_PENALTIES) {
+      toast("#" + (s ? s.number : "?") + " already has " + MAX_PENALTIES + " penalties (fouled out). Hold the whistle to remove one added by mistake.");
+      return;
+    }
+    cur.penalties[id] = (cur.penalties[id] || 0) + 1;
+    m[id] = { remainingMs: BOX_MS, startedAtJamMs: jamElapsedMs() };
+    if (preStart) bs[id] = true;
+    toast("Penalty · #" + (s ? s.number : "?") + " · " + gamePenalties(team, id) + " this game · 30s in the box");
+  }
+  lineupChanged();
+}
+/* Hold / right-click the whistle: take back one penalty added by mistake.
+   Removes from this jam first; otherwise from the latest recorded jam that has one (after a confirm). */
+function undoPenalty(team, id) {
+  const cur = state.current[team];
+  const s = skater(team, id), lbl = "#" + (s ? s.number : "?");
+  if (cur.penalties[id]) {
+    cur.penalties[id]--;
+    if (!cur.penalties[id]) { delete cur.penalties[id]; if (cur.inBox) delete cur.inBox[id]; }
+  } else {
+    const j = state.jams.slice().reverse().find(x => (x[team].penalties || {})[id]);
+    if (!j) { toast(lbl + " has no penalties to remove"); return; }
+    const ok = confirm("Remove a penalty for " + lbl + " recorded in P" + j.period + "·J" + j.jamNumber + "?");
+    swallowClick = false;
+    if (!ok) return;
+    j[team].penalties[id]--;
+    if (!j[team].penalties[id]) delete j[team].penalties[id];
+  }
+  save(); renderLiveTeamsOnly();
+  toast("Removed penalty · " + lbl + " · " + gamePenalties(team, id) + " this game");
+}/* Called by the jam clock: count down box time and release skaters when it runs out. */
+function boxTick() {
+  const now = jamElapsedMs();
+  document.querySelectorAll(".box-left").forEach(el => {
+    const e = (state.current[el.dataset.bt].inBox || {})[el.dataset.bid];
+    if (e) el.textContent = fmtBoxLeft(boxLeftMs(e, now));
+  });
+  if (viewerMode) return;   // the scorekeeper's device does the releasing
+  const freed = [];
+  ["home", "away"].forEach(t => {
+    const m = state.current[t].inBox || {};
+    for (const id in m) if (boxLeftMs(m[id], now) <= 0) { delete m[id]; const s = skater(t, id); freed.push("#" + (s ? s.number : "?")); }
+  });
+  if (freed.length) { save(); renderLiveTeamsOnly(); toast("Released from the box · " + freed.join(", ")); }
+}
+/* When the jam clock is reset, keep each skater's remaining box time. */
+function rebaseBox(nowMs) {
+  ["home", "away"].forEach(t => {
+    const m = state.current[t].inBox || {};
+    for (const id in m) m[id] = { remainingMs: boxLeftMs(m[id], nowMs), startedAtJamMs: 0 };
+  });
+}function lineupChanged() { save(); renderLiveTeamsOnly(); }
 
-function lineupChanged() { save(); renderLiveTeamsOnly(); }
-
-/* Tap a skater: add her to the track (blocker first; the 5th spot becomes jammer if none), or remove her. */
+/* Tap a skater: add them to the track as a blocker, or remove them. */
 function lineupToggle(team, id) {
   const cur = state.current[team];
   if (cur.jammer === id) { cur.jammer = null; if (cur.pivot === id) cur.pivot = null; }
   else if (cur.blockers.includes(id)) {
     cur.blockers = cur.blockers.filter(b => b !== id);
     if (cur.pivot === id) cur.pivot = null;
-  } else if (cur.blockers.length < 4) { cur.blockers.push(id); }
-  else if (!cur.jammer) { cur.jammer = id; }
+  } else if (cur.blockers.length + (cur.jammer ? 1 : 0) < 5) { cur.blockers.push(id); }   // add first, pick ★ jammer / pivot after
   else { toast("Lineup is full (5)"); return; }
   lineupChanged();
 }
-/* ★ on an on-track skater: make her the jammer (the old jammer drops back to blocker). Tap again to unset. */
+/* ★ on an on-track skater: make them the jammer (the old jammer drops back to blocker). Tap again to unset. */
 function setJammer(team, id) {
   const cur = state.current[team];
   if (cur.jammer === id) {
     cur.jammer = null;
-    if (cur.blockers.length < 4) {
-      cur.blockers.push(id);                    // room on the track: they stay on as a blocker
-    } else {
-      if (cur.pivot === id) cur.pivot = null;   // 5 on the track already: they come off, same as tapping their tile
-      const s = skater(team, id);
-      toast("Jammer cleared · #" + (s ? s.number : "?") + " came off the track (4 blockers already on)");
-    }
+    cur.blockers.push(id);                      // stays on the track, just without the ★
   } else {
     cur.blockers = cur.blockers.filter(b => b !== id);   // the pivot marker (if any) stays with the skater
     const old = cur.jammer;
     cur.jammer = id;
-    if (old && cur.blockers.length < 4) cur.blockers.push(old);
+    if (old) cur.blockers.push(old);            // the old jammer stays on the track
   }
   lineupChanged();
 }
@@ -1599,14 +1853,7 @@ function setPivot(team, id) {
   lineupChanged();
 }
 
-function removePenalty(cur, s) {
-  if (cur.penalties[s.id]) {
-    cur.penalties[s.id]--;
-    if (!cur.penalties[s.id]) delete cur.penalties[s.id];
-    save(); renderLiveTeamsOnly();
-    toast("Removed penalty · #" + s.number);
-  }
-}
+
 
 function renderLiveTeamsOnly() {
   const h = $("homePanel"), a = $("awayPanel");
@@ -1681,6 +1928,8 @@ $("finishJam").addEventListener("click", () => {
   const c = state.current;
   const hasLineup = c.home.jammer || c.away.jammer || c.home.blockers.length || c.away.blockers.length || c.home.points || c.away.points;
   if (!hasLineup) { toast("Nothing to record yet"); return; }
+  const noJ = ["home", "away"].filter(tm => !c[tm].jammer && c[tm].blockers.length);
+  if (noJ.length && !confirm("No jammer picked for " + noJ.map(teamShort).join(" and ") + ". Tap ★ on a skater first, or OK to save anyway.")) return;
   const ed = state.editing;
   const record = JSON.parse(JSON.stringify(c));
   record.period = ed ? ed.period : state.period;
@@ -1689,6 +1938,15 @@ $("finishJam").addEventListener("click", () => {
   const t = c.timer;
   record.durationSec = (t && (t.running || t.accumMs > 0)) ? +(jamElapsedMs() / 1000).toFixed(1) : null;
   delete record.timer;  // the clock only matters while the jam is being entered
+  for (const tm of ["home", "away"]) {   // box: who started the jam in the box (own lineup only) and who is still in it now
+    const on = new Set([record[tm].jammer, ...record[tm].blockers].filter(Boolean));
+    const bs = {}; for (const id in (record[tm].boxStart || {})) if (on.has(id) && record[tm].boxStart[id]) bs[id] = true;
+    record[tm].boxStart = bs;
+    const endMs = jamElapsedMs(), be = {};
+    for (const id in (record[tm].inBox || {})) { const left = boxLeftMs(record[tm].inBox[id], endMs); if (left > 0) be[id] = Math.round(left); }
+    record[tm].boxEnd = be;   // skater id -> box time still to serve (ms)
+    delete record[tm].inBox;
+  }
   if (ed) {
     // put the edited jam back where it was and restore whatever jam was in progress before the edit
     state.jams.splice(Math.min(ed.index, state.jams.length), 0, record);
@@ -1704,7 +1962,7 @@ $("finishJam").addEventListener("click", () => {
   if (!state.gameStartedAt) state.gameStartedAt = Date.now();
   state.jams.push(record);
   state.jamNumber = jamsInPeriod(state.period) + 1;
-  state.current = freshJam(record); // lineup for the next jam follows the "next jam lineup" setting
+  state.current = freshJam(record); // only skaters flagged in the box carry over
   save();
   renderLive();
   toast("Jam saved → Jam " + state.jamNumber);
@@ -1712,6 +1970,8 @@ $("finishJam").addEventListener("click", () => {
 
 $("clearJam").addEventListener("click", () => {
   state.current = freshJam();
+  const last = state.jams[state.jams.length - 1];
+  if (last && !state.editing) { carryBox(state.current, last); carryBoxLineup(state.current, last); }
   save(); renderLive(); toast("Jam cleared");
 });
 
@@ -1739,6 +1999,7 @@ function startEditJam(id) {
   cur.timer = { running: false, startedAt: null, accumMs: j.durationSec != null ? Math.round(j.durationSec * 1000) : 0 };
   const lt = cur.home.lead ? "home" : (cur.away.lead ? "away" : null);
   cur.leadAssessed = lt && cur[lt].leadTime != null ? cur[lt].leadTime : null;
+  ["home", "away"].forEach(tm => { cur[tm].boxStart = cur[tm].boxStart || {}; cur[tm].inBox = {}; const st = cur.timer ? cur.timer.accumMs : 0; for (const id in (cur[tm].boxEnd || {})) if (cur[tm].boxEnd[id]) cur[tm].inBox[id] = { remainingMs: typeof cur[tm].boxEnd[id] === "number" ? cur[tm].boxEnd[id] : BOX_MS, startedAtJamMs: st }; delete cur[tm].boxEnd; });
   state.current = cur;
   save();
   setTab("live");
@@ -1794,7 +2055,7 @@ function arrowPath(x, y, dir) {
   return "";
 }
 
-function drawTrackBase(svg) {
+function drawTrackBase(svg, bare) {
   const g = trackGeometry();
   const NS = "http://www.w3.org/2000/svg";
   svg.innerHTML = "";
@@ -1833,7 +2094,7 @@ function drawTrackBase(svg) {
     {t:"Turn 4", x: 60, y: 186}, {t:"Turn 1", x: 340, y: 186},
     {t:"Back straightaway", x: 200, y: 44}, {t:"Home straightaway", x: 200, y: 202},
   ];
-  labels.forEach(l => {
+  if (!bare) labels.forEach(l => {
     const tx = document.createElementNS(NS, "text");
     tx.setAttribute("x", l.x); tx.setAttribute("y", l.y);
     tx.setAttribute("fill", "rgba(70,80,76,0.7)");
@@ -1857,6 +2118,7 @@ function drawTrackBase(svg) {
     ln.setAttribute("stroke", sl.color);
     ln.setAttribute("stroke-width", "2.5");
     svg.appendChild(ln);
+    if (bare) return;   // team cards: lines only, no text
     const lb = document.createElementNS(NS, "text");
     lb.setAttribute("x", sl.x); lb.setAttribute("y", lineY1 - 5);
     lb.setAttribute("fill", sl.color);
@@ -1890,8 +2152,7 @@ function trackBlock(team) {
     `<h2>Jammer exit — where did they break the pack?</h2>` +
     `<p class="sub">Tap the track to mark where the jammer got out of the pack this jam. This feeds the exit heat maps.</p>` +
     `<div class="track-wrap"><svg class="track-svg" id="liveTrack${cap}" viewBox="0 0 400 240" preserveAspectRatio="xMidYMid meet"></svg></div>` +
-    `<div class="track-legend"><span class="k"><span class="dotk" style="background:var(--${team})"></span> ${escapeHtml(teamShort(team))} jammer exit (tap again to move it)</span>` +
-    `<span class="k">Jammer &amp; pivot lines shown on the home straightaway</span></div>`;
+    `<div class="track-legend"><span class="k"><span class="dotk" style="background:var(--${team})"></span> ${escapeHtml(teamShort(team))} jammer exit (tap again to move it)</span></div>`;
   const svg = wrap.querySelector("svg");
   svg.addEventListener("click", (e) => {
     state.current[team].exit = svgPointFromEvent(svg, e);
@@ -1904,7 +2165,7 @@ function trackBlock(team) {
 function drawTeamTrack(team) {
   const svg = $(team === "home" ? "liveTrackHome" : "liveTrackAway");
   if (!svg) return;
-  drawTrackBase(svg);
+  drawTrackBase(svg, true);
   const layer = $(svg.id + "-layer");
   const ex = state.current[team].exit;
   if (!layer || !ex) return;
@@ -1931,6 +2192,15 @@ function renderJamList() {
     let meta = "";
     if (leadWho) meta += `<span class="lead-mark">★ ${escapeHtml(teamName(leadWho))}</span>` + (j[leadWho].leadTime != null ? ` ${fmtLeadTime(j[leadWho].leadTime)}` : "");
     if (j.home.starPass || j.away.starPass) meta += (meta ? " · " : "") + "⭐SP";
+    const boxTags = [];
+    ["home", "away"].forEach(tm => {
+      const si = startInfo(j[tm]), nm = escapeHtml(teamShort(tm));
+      if (si.total) boxTags.push(nm + " started " + si.total + " in box: " + si.roles.join(", "));
+      if (!si.jammerBox && si.short && !si.total) boxTags.push(nm + " short pack " + si.pack + "/4");
+      const ne = Object.keys(j[tm].boxEnd || {}).filter(k => j[tm].boxEnd[k]).length;
+      if (ne) boxTags.push(nm + " " + ne + " in box at end");
+    });
+    if (boxTags.length) meta += (meta ? " · " : "") + `<span style="color:#8a5a00;font-weight:800">${boxTags.join(", ")}</span>`;
     row.innerHTML =
       `<span class="j-no">P${j.period}·J${j.jamNumber}</span>` +
       `<span>J:${hj} <span class="j-sc" style="color:var(--home)">${j.home.points}</span> – ` +
@@ -1984,6 +2254,7 @@ function renderInsights() {
   renderHeat($("heatAway"), "away");
   renderJammerTable();
   renderLeadTiming();
+  renderStartSituation();
   renderStarPass();
   renderBlockerTable();
   renderPairTable();
@@ -2161,6 +2432,44 @@ function renderLeadTiming() {
   $("leadImpactTable").innerHTML = html;
 }
 
+/* Start situation (jammer in box / short pack) vs lead, your team's view */
+function renderStartSituation() {
+  const jams = state.jams;
+  const avg = arr => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
+  const info = jams.map(j => ({ j, h: startInfo(j.home), a: startInfo(j.away) }));
+  const even = x => !x.h.jammerBox && !x.a.jammerBox && !x.h.short && !x.a.short;
+  const rows = [
+    { k: "Even start (both jammers on track, both packs full)", f: even },
+    { k: "Your jammer starts in the box", f: x => x.h.jammerBox },
+    { k: "Your pack starts short (under 4 blockers on track)", f: x => x.h.short },
+    { k: "Opponent jammer starts in the box", f: x => x.a.jammerBox },
+    { k: "Opponent pack starts short", f: x => x.a.short },
+  ];
+  let html = `<table><thead><tr><th>Start</th><th class="num">Jams</th><th class="num">Your lead%</th><th class="num">Opp lead%</th><th class="num">Your avg time-to-lead</th><th class="num">Net/jam</th></tr></thead><tbody>`;
+  rows.forEach(r => {
+    const sel = info.filter(r.f);
+    const n = sel.length;
+    const pct = k => n ? Math.round(sel.filter(x => x.j[k].lead).length / n * 100) + "%" : "—";
+    const ttl = avg(sel.filter(x => x.j.home.lead && x.j.home.leadTime != null).map(x => x.j.home.leadTime));
+    const net = avg(sel.map(x => jamDiff(x.j, "home")));
+    html += `<tr><td>${escapeHtml(r.k)}</td><td class="num">${n}</td><td class="num">${pct("home")}</td><td class="num">${pct("away")}</td>` +
+            `<td class="num">${fmtLeadTime(ttl)}</td><td class="num">${net == null ? "—" : diffCell(+net.toFixed(1))}</td></tr>`;
+  });
+  html += `</tbody></table>`;
+  $("startSitTable").innerHTML = jams.length ? html : '<p class="empty">No jams recorded yet.</p>';
+  const roleRow = tm => {
+    const si = jams.map(j => startInfo(j[tm]));
+    const withBox = si.filter(x => x.total > 0);
+    const sum = f => si.reduce((n, x) => n + f(x), 0);
+    return `<tr><td>${escapeHtml(teamName(tm))}</td><td class="num">${withBox.length}</td><td class="num">${sum(x => x.total)}</td>` +
+           `<td class="num">${sum(x => x.jammerBox ? 1 : 0)}</td><td class="num">${sum(x => x.pivotBox ? 1 : 0)}</td><td class="num">${sum(x => x.blockerBox)}</td></tr>`;
+  };
+  $("boxRoleTable").innerHTML = jams.length
+    ? `<div class="lead-label">Jams that started with skaters in the box</div><table><thead><tr><th>Team</th><th class="num">Jams</th><th class="num">Skaters in box</th><th class="num">Jammer</th><th class="num">Pivot</th><th class="num">Blockers</th></tr></thead><tbody>${roleRow("home")}${roleRow("away")}</tbody></table>`
+    : "";
+  const endCount = t => jams.reduce((n, j) => n + Object.keys(j[t].boxEnd || {}).filter(k => j[t].boxEnd[k]).length, 0);
+  $("boxEndNote").textContent = "Skaters in the box when the jam ended: " + teamName("home") + " " + endCount("home") + ", " + teamName("away") + " " + endCount("away") + " (they stay flagged and start the next jam in the box until cleared).";
+}
 /* Star pass impact (your team) */
 function renderStarPass() {
   const jams = state.jams;
@@ -2407,7 +2716,7 @@ $("btnExport").addEventListener("click", () => {
   downloadFile("derby-stats.json", JSON.stringify(state, null, 2), "application/json");
 });
 function buildCsv() {
-  let csv = "period,jam,durationSec,team,jammer,blockers,pivot,points,lead,leadTimeSec,starPass,penalties,exitX,exitY\n";
+  let csv = "period,jam,durationSec,team,jammer,blockers,pivot,points,lead,leadTimeSec,starPass,penalties,exitX,exitY,jammerStartsInBox,packOnTrackAtStart,boxAtStart,boxAtEnd,boxCountAtStart,boxRolesAtStart\n";
   for (const j of state.jams) {
     for (const t of ["home","away"]) {
       const jm = j[t].jammer ? skaterLabel(t, j[t].jammer) : "";
@@ -2415,9 +2724,11 @@ function buildCsv() {
       const pv = j[t].pivot ? skaterLabel(t, j[t].pivot) : "";
       const pen = Object.entries(j[t].penalties).map(([k,v]) => skaterLabel(t,k)+":"+v).join(" ");
       const ex = j[t].exit || {};
+      const si = startInfo(j[t]);
+      const bxl = (m) => Object.keys(m || {}).filter(k => m[k]).map(k => skaterLabel(t, k)).join(" ");
       csv += [j.period, j.jamNumber, (j.durationSec!=null?j.durationSec:""), teamName(t), jm, `"${bl}"`, pv,
               j[t].points, j[t].lead?1:0, (j[t].leadTime!=null?j[t].leadTime:""), j[t].starPass?1:0,
-              `"${pen}"`, ex.x||"", ex.y||""].join(",") + "\n";
+              `"${pen}"`, ex.x||"", ex.y||"", si.jammerBox?1:0, si.hasLineup?si.pack:"", `"${bxl(j[t].boxStart)}"`, `"${bxl(j[t].boxEnd)}"`, si.total, `"${si.roles.join(" ")}"`].join(",") + "\n";
     }
   }
   return csv;
@@ -2430,19 +2741,14 @@ function gameFilename(when) {
   const stamp = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
   return `derby_${clean(state.teams.home.name || "home")}_vs_${clean(state.teams.away.name || "away")}_${stamp}`;
 }
-function exportGameFiles() {
-  const base = gameFilename();
-  const csv = buildCsv();                       // snapshot now, before any clearing
-  const json = JSON.stringify(state, null, 2);
-  downloadFile(base + ".csv", csv, "text/csv");
-  setTimeout(() => downloadFile(base + ".json", json, "application/json"), 500);
-}
+
 function clearGameKeepRosters() {
   state.jams = [];
   state.period = 1;
   state.jamNumber = 1;
   state.editing = null;
   state.gameStartedAt = null;
+  state.gameTitle = null;      // the next game is not the scheduled one
   state.current = freshJam();  // empty lineups; rosters/team names/colors untouched
   save();
 }
@@ -2460,12 +2766,21 @@ $("endGame").addEventListener("click", () => {
   if (!state.jams.length) { toast("No jams recorded yet"); return; }
   const h = totalScore("home"), a = totalScore("away");
   const hn = teamName("home"), an = teamName("away");
-  exportGameFiles();          // download CSV + JSON (snapshotted above)
-  const archived = archiveGame();   // keep the finished game, with all its insights, in the Game Archive
+  const archived = archiveGame();   // move the finished game, with all its insights, to the Game Archive
+  if (!archived) { toast("The archive could not be saved (browser storage full?). The game was not cleared"); return; }
+  const schedKeeper = syncKeeper, schedViewer = syncRoom;   // set when this game is a scheduled game being scored here
   rememberRosters();                // so the same teams can be reloaded with one tap on Setup
   clearGameKeepRosters();     // wipe the sheet for the next game, keep skater names
+  if (schedKeeper) {
+    // a scheduled game is finished: take it off Scheduled games and switch off its codes
+    const entry = loadSchedule().find(x => x.keeperCode === schedKeeper) || { keeperCode: schedKeeper, viewerCode: schedViewer };
+    syncDisconnect();
+    saveSchedule(loadSchedule().filter(x => x.keeperCode !== schedKeeper));
+    schedPublish(entry, true);
+    renderSchedule(); refreshNames();
+  }
   setTab("live");
-  toast(`Game over · ${hn} ${h}–${a} ${an} · ` + (archived ? "saved to Game Archive & exported" : "exported (archive could not be saved)"));
+  toast(`Game over · ${hn} ${h}–${a} ${an} · moved to the Archive` + (schedKeeper ? " and removed from Scheduled games" : ""));
 });
 
 /* ----------------------------- Game archive ----------------------------- */
@@ -2489,6 +2804,7 @@ function archiveGame() {
     endedAt: Date.now(),
     startedAt: state.gameStartedAt || null,
     gameType: state.gameType || "regulation",
+    title: state.gameTitle || null,
     teams: JSON.parse(JSON.stringify(state.teams)),
     jams: JSON.parse(JSON.stringify(state.jams)),
     homeScore: sum("home"),
@@ -2525,7 +2841,7 @@ function renderArchive() {
   if (!items.length) {
     list.innerHTML = `<div class="card"><p class="empty">${archive.length
       ? "No games match this filter."
-      : "No finished games yet. When you tap “End game &amp; export” on the Live tab, the game is saved here."}</p></div>`;
+      : "No finished games yet. When you tap “End game” on the Live tab, the game is saved here."}</p></div>`;
     return;
   }
   list.innerHTML = "";
@@ -2539,7 +2855,7 @@ function renderArchive() {
     card.innerHTML =
       `<div class="arch-head"><div class="arch-title">${escapeHtml(hn)} <b>${e.homeScore}</b> – <b>${e.awayScore}</b> ${escapeHtml(an)}</div>` +
       `<span class="type-tag ${escapeHtml(e.gameType)}">${escapeHtml(GAME_TYPES[e.gameType] || e.gameType)}</span></div>` +
-      `<p class="sub">${fmtGameDate(e.endedAt)} · ${e.jams.length} jam${e.jams.length === 1 ? "" : "s"} · ${periods} period${periods === 1 ? "" : "s"} · ${result}</p>`;
+      `<p class="sub">${e.title ? "<b>" + escapeHtml(e.title) + "</b> · " : ""}${fmtGameDate(e.endedAt)} · ${e.jams.length} jam${e.jams.length === 1 ? "" : "s"} · ${periods} period${periods === 1 ? "" : "s"} · ${result}</p>`;
     const row = document.createElement("div");
     row.className = "row";
     const mk = (label, cls, fn) => { const b = document.createElement("button"); b.className = "btn sm " + cls; b.textContent = label; b.addEventListener("click", fn); row.appendChild(b); };
@@ -2686,6 +3002,7 @@ function setViewerMode(on) {
   document.body.classList.toggle("viewer", on);
 }
 function setSyncStatus(text, kind) {
+  updateGameTitle();
   const cls = "sync-dot " + (kind === "live" ? "live" : kind === "err" ? "err" : kind === "wait" ? "wait" : "");
   const dot = $("syncDot"), txt = $("syncStatusText");
   if (dot) dot.className = cls;
@@ -2736,6 +3053,7 @@ function schedCode(prefix) {
 }
 function schedState(e) {
   return normalizeState({
+    gameTitle: e.title,
     teams: JSON.parse(JSON.stringify(e.teams)),
     period: 1, jamNumber: 1, jams: [], current: freshJam(),
     settings: defaultSettings(), editing: null,
@@ -2778,13 +3096,13 @@ function renderSchedule() {
     d.className = "sched-item";
     const gt = (GAME_TYPES && GAME_TYPES[e.gameType]) || e.gameType || "";
     d.innerHTML = `<div><span class="st">${escapeHtml(e.title)}</span> · ${escapeHtml(fmtSchedDate(e.date))}</div>
-      <div class="hint" style="margin:2px 0 0">${escapeHtml(e.teams.home.name || "Home")} vs ${escapeHtml(e.teams.away.name || "Away")} · ${escapeHtml(gt)}${e.published === false ? " · codes not published yet (offline)" : ""}</div>
+      <div class="hint" style="margin:2px 0 0">${escapeHtml(e.teams.home.name || "Home")} vs ${escapeHtml(e.teams.away.name || "Away")} · ${escapeHtml(gt)}${e.published === false ? " · codes not published yet (offline)" : ""}${e.archivedAt ? " · ended, saved to the Archive" : ""}</div>
       <div class="row"><span class="hint" style="margin:0">Scorekeeper</span><span class="code-box">${escapeHtml(e.keeperCode)}</span><button class="btn ghost sm" data-a="ck">Copy</button>
         <span class="hint" style="margin:0 0 0 10px">Viewer</span><span class="code-box">${escapeHtml(e.viewerCode)}</span><button class="btn ghost sm" data-a="cv">Copy</button></div>
       <div class="row"><button class="btn teal sm" data-a="start">Start as scorekeeper</button>
         <button class="btn ghost sm" data-a="lk">Copy scorekeeper link</button>
         <button class="btn ghost sm" data-a="lv">Copy viewer link</button>
-        <div class="spacer"></div><button class="btn danger sm" data-a="del">Delete</button></div>`;
+        <div class="spacer"></div><button class="btn sm" data-a="done">✓ Complete game</button><button class="btn danger sm" data-a="del">Delete</button></div>`;
     d.querySelectorAll("[data-a]").forEach(b => b.addEventListener("click", () => schedAction(e, b.dataset.a)));
     box.appendChild(d);
   });
@@ -2796,6 +3114,7 @@ function schedAction(e, a) {
   else if (a === "lk") copyText(schedBase() + "#keeper=" + encodeURIComponent(e.keeperCode));
   else if (a === "lv") copyText(schedBase() + "#room=" + encodeURIComponent(e.viewerCode) + "&role=view");
   else if (a === "start") joinAsKeeper(e.keeperCode, e);
+  else if (a === "done") completeScheduled(e);
   else if (a === "del") {
     if (!confirm("Delete this scheduled game? Its codes stop working.")) return;
     if (syncKeeper === e.keeperCode) syncDisconnect();
@@ -2803,6 +3122,35 @@ function schedAction(e, a) {
     schedPublish(e, true);
     renderSchedule(); toast("Deleted");
   }
+}
+/* Finish a scheduled game: archive it (if this device has its jams), clear the sheet, remove it from the list and turn off its codes. */
+function completeScheduled(e) {
+  if (viewerMode) { toast("Only the scorekeeper can complete a game"); return; }
+  const hosting = syncKeeper === e.keeperCode;
+  const hasJams = hosting && (state.jams.length || currentJamHasData(state.current) || state.editing);
+  const msg = hasJams
+    ? "Complete \"" + e.title + "\"? It is saved to the Archive, cleared from Live Jam and removed from Scheduled games. Its codes stop working."
+    : e.archivedAt
+      ? "Complete \"" + e.title + "\"? It is already in the Archive. It is removed from Scheduled games and its codes stop working."
+      : "\"" + e.title + "\" has no recorded jams on this device, so nothing is added to the Archive. Remove it from Scheduled games anyway?";
+  if (!confirm(msg)) return;
+  let archived = false;
+  if (hasJams) {
+    if (state.editing && confirm("Save the jam you are editing first?")) $("finishJam").click();
+    if (state.editing) cancelEdit();
+    if (currentJamHasData(state.current) && confirm("Record the current jam before completing?")) $("finishJam").click();
+    if (state.jams.length) {
+      if (!archiveGame()) { toast("The archive could not be saved, so the game was not completed"); return; }
+      archived = true;
+      rememberRosters();
+    }
+    clearGameKeepRosters();
+  }
+  if (hosting) syncDisconnect();
+  saveSchedule(loadSchedule().filter(x => x.id !== e.id));
+  schedPublish(e, true);
+  applyTeamColors(); refreshNames(); refreshScores(); renderSchedule();
+  toast(archived ? "Game completed · saved to the Archive" : "Game completed · removed from Scheduled games");
 }
 $("schedAdd").addEventListener("click", () => {
   if (viewerMode) return;
@@ -2854,6 +3202,7 @@ function startKeeper(code, meta, st) {
     if (realState) exitArchive();
     undoStack = [];
     state = normalizeState(st);
+    state.gameTitle = meta.title || state.gameTitle || null;
     save();
     undoBase = { json: JSON.stringify(state), arch: archIds() };
     updateUndoButtons();
@@ -2880,6 +3229,7 @@ renderSchedule();
 /* ----------------------------- Init ----------------------------- */applyTeamColors();
 applySwap();
 refreshNames();
+document.querySelectorAll("#view-guide [data-icon]").forEach(el => { el.innerHTML = el.dataset.icon === "pivot" ? PIVOT_SVG : WHISTLE_SVG; });
 setTab("live");
 syncNavHeight();
 updateSyncUI();
