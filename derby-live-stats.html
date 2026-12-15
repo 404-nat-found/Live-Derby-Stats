@@ -550,7 +550,7 @@
         <li><b>Skaters:</b> type a number and name, then <b>Add</b>, or <b>Import CSV</b> (columns: name, number). Tap ✕ to remove a skater.</li>
         <li><b>Recent rosters:</b> the drop-down at the bottom of each team loads one of the last 8 saved teams (name, last used date, skater count) into that side.</li>
         <li><b>Game type:</b> scrimmage, regulation or sanctioned. Used to filter the Archive.</li>
-        <li><b>Scheduled games:</b> save a game ahead of time. When it is over, tap <b>🏁 End game</b> on Live Jam (or <b>✓ Complete game</b> here): the game is saved to the Archive, cleared from Live Jam and removed from this list. Each gets a <b>K</b> code (scorekeeper) and a <b>V</b> code (viewer). Enter a code under "Have a code?" on any device to join.</li>
+        <li><b>Scheduled games:</b> save a game ahead of time. When it is over, tap <b>🏁 End game</b> on Live Jam (or <b>✓ Complete game</b> here): the game is saved to the Archive, cleared from Live Jam and removed from this list. Scheduling saves the teams, rosters and game type into the scheduled game and clears Setup so you can set up the next one. Each scheduled game gets a <b>K</b> code (scorekeeper) and a <b>V</b> code (viewer), checked online when you schedule. Enter a code under "Have a code?" on any device to join.</li>
         <li><b>Game data:</b> export or import a backup, clear skaters, clear jams, or reset everything.</li>
       </ul>
     </div>
@@ -1075,6 +1075,7 @@ let realState = null;                    // while an archived game is open in In
 let viewingEntry = null;
 let archiveFilter = "all";
 let syncClient = null, syncRole = null, syncRoom = null, syncPubTimer = null, viewerMode = false;
+let syncGotMsg = false, syncWaitTimer = null;
 let syncKeeper = null, syncMeta = null;   // set when hosting a scheduled game
 const SYNC_BROKER = "wss://broker.emqx.io:8084/mqtt";
 const SYNC_TOPIC = (r) => "derby-jamtracker/" + r;
@@ -1454,6 +1455,8 @@ function updateGameTitle() {
 }
 function refreshNames() {
   updateGameTitle();
+  $("rosterHomeTitle").textContent = "Skaters · " + teamName("home");
+  $("rosterAwayTitle").textContent = "Skaters · " + teamName("away");
   $("stripHomeName").textContent = teamShort("home");
   $("stripAwayName").textContent = teamShort("away");
   $("liveHomeName").textContent = teamShort("home");
@@ -3174,12 +3177,17 @@ function syncConnect(room, role, keeper, meta) {
   client.on("connect", () => {
     setSyncStatus((role === "host" ? "Hosting" : "Viewing") + " · room " + room, "live");
     updateSyncUI();
-    if (role === "view") client.subscribe(SYNC_TOPIC(room), { qos: 1 });
+    if (role === "view") {
+      client.subscribe(SYNC_TOPIC(room), { qos: 1 });
+      syncGotMsg = false; clearTimeout(syncWaitTimer);
+      syncWaitTimer = setTimeout(() => { if (!syncGotMsg && syncRole === "view") { setSyncStatus("No game found for code " + room + " yet", "err"); toast("No game found for code " + room + ". Check the code, or wait for the scorekeeper to start."); } }, 7000);
+    }
     else syncPublishNow(); // push current state so viewers get it immediately (retained)
   });
   client.on("message", (t, payload) => {
     if (syncRole !== "view") return;
-    try { applyRemoteState(JSON.parse(payload.toString())); } catch (e) {}
+    if (!payload || !payload.length) return;
+    try { applyRemoteState(JSON.parse(payload.toString())); syncGotMsg = true; clearTimeout(syncWaitTimer); setSyncStatus("Viewing · room " + room, "live"); } catch (e) {}
   });
   client.on("reconnect", () => setSyncStatus("Reconnecting…", "wait"));
   client.on("error", (e) => setSyncStatus("Error: " + (e && e.message || e), "err"));
@@ -3257,7 +3265,7 @@ function copyText(t) {
   else prompt("Copy this:", t);
 }
 $("copyCode").addEventListener("click", () => copyText(syncRoom || ""));
-$("copyLink").addEventListener("click", () => copyText(inviteLink()));
+$("copyLink").addEventListener("click", () => { warnIfLocal(); copyText(inviteLink()); });
 $("leaveBtn").addEventListener("click", () => { syncDisconnect(); toast("Disconnected"); });
 
 /* ----------------------------- Scheduled games ----------------------------- */
@@ -3295,14 +3303,24 @@ function mqttOnce(fn, onFail) {
 }
 /* Publish (or clear, with payload "") the retained messages that make a code work from other devices. */
 function schedPublish(e, clear, cb) {
-  const items = [[SYNC_TOPIC(e.viewerCode), clear ? "" : JSON.stringify(schedState(e))],
-                 [KEEPER_TOPIC(e.keeperCode), clear ? "" : JSON.stringify({ meta: schedMeta(e), state: schedState(e) })]];
+  const vTopic = SYNC_TOPIC(e.viewerCode), kTopic = KEEPER_TOPIC(e.keeperCode);
+  const items = [[vTopic, clear ? "" : JSON.stringify(schedState(e))],
+                 [kTopic, clear ? "" : JSON.stringify({ meta: schedMeta(e), state: schedState(e) })]];
   mqttOnce((c, finish) => {
-    let n = 0;
-    items.forEach(([topic, payload]) => c.publish(topic, payload, { qos: 1, retain: true }, () => { if (++n === items.length) { finish(); cb && cb(true); } }));
+    let acked = 0, seen = new Set();
+    const done = (ok) => { finish(); cb && cb(ok); };
+    if (!clear) {
+      // read the codes back from the service, so we know they really work from another device
+      c.on("message", (tp, payload) => { if (payload && payload.length) { seen.add(tp); if (seen.size === 2) done(true); } });
+      c.subscribe([vTopic, kTopic], { qos: 1 });
+      setTimeout(() => { if (seen.size < 2) done(false); }, 6000);
+    }
+    items.forEach(([topic, payload]) => c.publish(topic, payload, { qos: 1, retain: true }, (err) => {
+      if (err) { done(false); return; }
+      if (++acked === items.length && clear) done(true);
+    }));
   }, () => cb && cb(false));
-}
-function fmtSchedDate(d) {
+}function fmtSchedDate(d) {
   if (!d) return "No date set";
   const x = new Date(d);
   return isNaN(x) ? d : x.toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
@@ -3317,25 +3335,34 @@ function renderSchedule() {
     d.className = "sched-item";
     const gt = (GAME_TYPES && GAME_TYPES[e.gameType]) || e.gameType || "";
     d.innerHTML = `<div><span class="st">${escapeHtml(e.title)}</span> · ${escapeHtml(fmtSchedDate(e.date))}</div>
-      <div class="hint" style="margin:2px 0 0">${escapeHtml(e.teams.home.name || "Home")} vs ${escapeHtml(e.teams.away.name || "Away")} · ${escapeHtml(gt)}${e.published === false ? " · codes not published yet (offline)" : ""}${e.archivedAt ? " · ended, saved to the Archive" : ""}</div>
+      <div class="hint" style="margin:2px 0 0">${escapeHtml(e.teams.home.name || "Home")} vs ${escapeHtml(e.teams.away.name || "Away")} · ${escapeHtml(gt)}${e.published === false ? " · codes NOT confirmed online yet" : " · codes verified"}${e.archivedAt ? " · ended, saved to the Archive" : ""}</div>
       <div class="row"><span class="hint" style="margin:0">Scorekeeper</span><span class="code-box">${escapeHtml(e.keeperCode)}</span><button class="btn ghost sm" data-a="ck">Copy</button>
         <span class="hint" style="margin:0 0 0 10px">Viewer</span><span class="code-box">${escapeHtml(e.viewerCode)}</span><button class="btn ghost sm" data-a="cv">Copy</button></div>
       <div class="row"><button class="btn teal sm" data-a="start">Start as scorekeeper</button>
         <button class="btn ghost sm" data-a="lk">Copy scorekeeper link</button>
-        <button class="btn ghost sm" data-a="lv">Copy viewer link</button>
+        <button class="btn ghost sm" data-a="lv">Copy viewer link</button>${e.published === false ? `<button class="btn gold sm" data-a="pub">Retry publish</button>` : ""}
         <div class="spacer"></div><button class="btn sm" data-a="done">✓ Complete game</button><button class="btn danger sm" data-a="del">Delete</button></div>`;
     d.querySelectorAll("[data-a]").forEach(b => b.addEventListener("click", () => schedAction(e, b.dataset.a)));
     box.appendChild(d);
   });
 }
+const IS_LOCAL_FILE = location.protocol === "file:";
+function warnIfLocal() { if (IS_LOCAL_FILE) alert("This page is open from a file on this computer, so the link points at this computer and will not work for anyone else.\n\nOpen the app from the hosted web address (for example your GitHub Pages site) and copy the link from there, or share the code and have people enter it on the hosted page."); }
 function schedBase() { return (location.origin && location.origin !== "null") ? (location.origin + location.pathname) : location.href.split("#")[0]; }
 function schedAction(e, a) {
   if (a === "ck") copyText(e.keeperCode);
   else if (a === "cv") copyText(e.viewerCode);
-  else if (a === "lk") copyText(schedBase() + "#keeper=" + encodeURIComponent(e.keeperCode));
-  else if (a === "lv") copyText(schedBase() + "#room=" + encodeURIComponent(e.viewerCode) + "&role=view");
+  else if (a === "lk") { warnIfLocal(); copyText(schedBase() + "#keeper=" + encodeURIComponent(e.keeperCode)); }
+  else if (a === "lv") { warnIfLocal(); copyText(schedBase() + "#room=" + encodeURIComponent(e.viewerCode) + "&role=view"); }
   else if (a === "start") joinAsKeeper(e.keeperCode, e);
   else if (a === "done") completeScheduled(e);
+  else if (a === "pub") {
+    toast("Publishing…");
+    schedPublish(e, false, ok => {
+      e.published = ok; saveSchedule(loadSchedule().map(x => x.id === e.id ? e : x));
+      toast(ok ? "Codes verified" : "Still could not reach the sync service. Check your internet connection"); renderSchedule();
+    });
+  }
   else if (a === "del") {
     if (!confirm("Delete this scheduled game? Its codes stop working.")) return;
     if (syncKeeper === e.keeperCode) syncDisconnect();
@@ -3387,14 +3414,30 @@ $("schedAdd").addEventListener("click", () => {
   };
   const list = loadSchedule(); list.push(e); saveSchedule(list);
   $("schedTitle").value = ""; $("schedWhen").value = "";
+  // The setup now lives in the scheduled game. Clear the Setup tab for the next game
+  // (unless a game is already being scored on this device, which must not be wiped).
+  const busy = state.jams.length || currentJamHasData(state.current) || state.editing || syncKeeper;
+  let cleared = false;
+  if (!busy) {
+    rememberRosters();
+    state.teams = defaultState().teams;
+    state.gameType = "regulation";
+    state.gameTitle = null;
+    state.current = freshJam();
+    save(); applyTeamColors(); refreshNames(); refreshScores(); renderSetup();
+    cleared = true;
+  }
   renderSchedule();
+  toast("Scheduling… checking the codes");
   schedPublish(e, false, ok => {
-    if (ok) { e.published = true; saveSchedule(loadSchedule().map(x => x.id === e.id ? e : x)); toast("Scheduled · codes are live"); }
-    else toast("Saved here, but the codes can't be used on other devices until you're online — use Start as scorekeeper once to publish");
+    e.published = ok;
+    saveSchedule(loadSchedule().map(x => x.id === e.id ? e : x));
+    toast(ok
+      ? "Scheduled · codes verified" + (cleared ? " · Setup cleared for the next game" : " · Setup kept because a game is in progress here")
+      : "Saved here, but the codes could not be confirmed online. Tap Retry publish on the game");
     renderSchedule();
   });
-});
-/* Take over a scheduled game as scorekeeper: loads the latest saved game for that code, then hosts it. */
+});/* Take over a scheduled game as scorekeeper: loads the latest saved game for that code, then hosts it. */
 function joinAsKeeper(code, local) {
   if (viewerMode) { toast("Disconnect from the viewer session first"); return; }
   toast("Looking up game…");

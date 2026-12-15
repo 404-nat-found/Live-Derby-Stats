@@ -40,7 +40,7 @@ directly or host anywhere static (e.g. GitHub Pages).
 
 **Setup**
 - Team names, rosters, and team colors (standard swatches plus a custom color picker). The last 8 rosters are kept in one shared list and can be loaded from a drop-down as either your team or the opponent.
-- **Scheduled games** (Setup tab): schedule a game from the current teams and get a scorekeeper code (K...) and a viewer code (V...). A K code opens the game as scorekeeper on any device; a V code watches live. When it is over, tap **End game** on Live Jam (or **Complete game** on Setup): the game is saved to the Archive and removed from the list.
+- **Scheduled games** (Setup tab): schedule a game from the current teams and get a scorekeeper code (K...) and a viewer code (V...). A K code opens the game as scorekeeper on any device; a V code watches live. When it is over, tap **End game** on Live Jam (or **Complete game** on Setup): the game is saved to the Archive and removed from the list. Scheduling moves the setup into the scheduled game and clears the Setup tab for the next one; the codes are checked online when you schedule. Links only work for others when the app is opened from a hosted address (such as GitHub Pages), not from a local file.
 - **How to use** tab: step-by-step directions for each tab plus a key for every icon and button.
 - **Penalty box tracking**: a skater still in the box when the jam ends carries into the next jam with the box time that is left. Each jam records who started it in the box (jammer, pivot, blockers) and the pack size on the track. Insights shows how those starts affect lead.
 - **Live Jam colors** are fixed and do not follow team colors: blue = on the track, gold = jammer, black = pivot, red = in the box.
