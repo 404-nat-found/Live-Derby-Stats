@@ -44,7 +44,7 @@ directly or host anywhere static (e.g. GitHub Pages).
 - **How to use** tab: step-by-step directions for each tab plus a key for every icon and button.
 - **Penalty box tracking**: a skater still in the box when the jam ends carries into the next jam with the box time that is left. Each jam records who started it in the box (jammer, pivot, blockers) and the pack size on the track. Insights shows how those starts affect lead.
 - **Live Jam colors** are fixed and do not follow team colors: blue = on the track, gold = jammer, black = pivot, red = in the box.
-- **Pods**: save groups of 2 to 4 blockers per team on Setup. On Live Jam, a Pods row on each team card puts a pod on the track in one tap. The app also spots trends (blockers who keep skating together this game) and offers them as one-tap buttons and as pods to save.
+- **Pods**: save named groups of 2 to 10 skaters per team on Setup. On Live Jam, tap a pod name to highlight everyone in it, deselect the skaters who are not in that jam (5 max), then pick the jammer and pivot. The app also spots trends (blockers who keep skating together this game) and offers them as buttons and as pods to save.
 - **Skater order**: alphabetical by name by default; switch to by number in Setup.
 - **Game title** from a scheduled game shows at the top of the screen while you are connected as scorekeeper or viewer. on Setup and Live Jam reverses the last single action (history is kept for the current session only).
 - **CSV roster import** per team (see format below) so you don't hand-enter 20 skaters.

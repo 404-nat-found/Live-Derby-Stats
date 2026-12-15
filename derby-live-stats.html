@@ -546,7 +546,7 @@
       <h2>Setup tab</h2>
       <ul class="guide-list">
         <li><b>Team name, color, short name:</b> "Your team" is on the left. Detailed insights (blocker pairs, packs) are built for your team. The short name is used on the scoreboard and buttons.</li>
-        <li><b>Pods:</b> under each roster, tap 2 to 4 skaters and <b>Add pod</b> to save a group of blockers who skate together. Pods the app spots in this game's jams show as <b>Trend</b> with a <b>Save as pod</b> button.</li>
+        <li><b>Pods:</b> under each roster, tap 2 to 10 skaters, name the pod and tap <b>Add pod</b> to save a group who skate together. Pods the app spots in this game's jams show as <b>Trend</b> with a <b>Save as pod</b> button.</li>
         <li><b>Skaters:</b> type a number and name, then <b>Add</b>, or <b>Import CSV</b> (columns: name, number). Tap ✕ to remove a skater.</li>
         <li><b>Recent rosters:</b> the drop-down at the bottom of each team loads one of the last 8 saved teams (name, last used date, skater count) into that side.</li>
         <li><b>Game type:</b> scrimmage, regulation or sanctioned. Used to filter the Archive.</li>
@@ -560,8 +560,8 @@
       <ul class="guide-list">
         <li><b>Top bar:</b> score, Period 1 / 2, Undo, Swap sides, Clear game (archives the game and resets teams) and End game (archives the game and keeps teams).</li>
         <li><b>Jam controls:</b> <b>Start jam</b> runs the clock (it stops on its own at 2:00). Tap <b>⏱ Lead assessed</b> when lead is called, then the team's <b>★</b> button, or <b>No lead</b>. You can also type the seconds. Enter each team's points for the jam and tick ⭐ star pass if it happened.</li>
-        <li><b>Team cards:</b> tap skaters to put them on the track (up to 4 blockers + 1 jammer). Use ★ for the jammer and the pivot icon for the pivot. The jammer is never chosen automatically. Tap the whistle for a penalty: it adds 1 to the skater's game total and starts 30 seconds in the box.</li>
-        <li><b>Pods:</b> the Pods row at the top of each team card puts a saved pod (solid button) or a trend (dashed button: blockers who keep skating together this game) on the track in one tap. Tap again to take them off.</li>
+        <li><b>Team cards:</b> tap skaters to put them on the track (5 per jam). Use ★ for the jammer and the pivot icon for the pivot. The jammer is never chosen automatically. Tap the whistle for a penalty: it adds 1 to the skater's game total and starts 30 seconds in the box.</li>
+        <li><b>Pods:</b> the Pods row at the top of each team card is the pod picker. Tap a pod name and everyone in it is highlighted on the track. Tap the skaters who are not in this jam to deselect them (5 max), then pick the pivot and jammer. Dashed buttons are trends: blockers the app sees skating together this game. Tap a highlighted pod again to clear it.</li>
         <li><b>Jammer exit track:</b> tap where the jammer broke out of the pack. Tap again to move the marker.</li>
         <li><b>Finish jam &amp; next:</b> saves the jam. The next lineup starts empty except for skaters still in the box, who keep their role and remaining box time. <b>Clear this jam</b> wipes the jam in progress.</li>
         <li><b>Recorded jams:</b> every saved jam with score, lead and box notes. Tap <b>✎ Edit</b> to fix one.</li>
@@ -625,7 +625,7 @@
             <div class="roster-list" id="homeRoster"></div>
             <div class="pods-sec">
               <label class="fld">Pods</label>
-              <p class="sub">A pod is a group of 2 to 4 blockers who skate together. On Live Jam, one tap puts the whole pod on the track.</p>
+              <p class="sub">A pod is a group of 2 to 10 skaters who skate together. On Live Jam, tap the pod name to highlight everyone in it, deselect the skaters who are not in that jam, then pick the jammer and pivot.</p>
               <div id="homePods"></div>
             </div>
           </div>
@@ -662,7 +662,7 @@
             <div class="roster-list" id="awayRoster"></div>
             <div class="pods-sec">
               <label class="fld">Pods</label>
-              <p class="sub">A pod is a group of 2 to 4 blockers who skate together. On Live Jam, one tap puts the whole pod on the track.</p>
+              <p class="sub">A pod is a group of 2 to 10 skaters who skate together. On Live Jam, tap the pod name to highlight everyone in it, deselect the skaters who are not in that jam, then pick the jammer and pivot.</p>
               <div id="awayPods"></div>
             </div>
           </div>
@@ -1723,20 +1723,19 @@ function applyPod(team, members) {
   const cur = state.current[team];
   const ids = members.filter(id => skater(team, id));
   const onTrack = id => cur.jammer === id || cur.blockers.includes(id);
-  if (ids.every(onTrack)) {
+  if (ids.every(onTrack)) {   // tapping the highlighted pod again takes it off
     cur.blockers = cur.blockers.filter(id => !ids.includes(id));
-    if (cur.pivot && ids.includes(cur.pivot) && cur.jammer !== cur.pivot) cur.pivot = null;
-    lineupChanged(); toast("Pod taken off the track"); return;
+    if (cur.jammer && ids.includes(cur.jammer)) cur.jammer = null;
+    if (cur.pivot && ids.includes(cur.pivot)) cur.pivot = null;
+    lineupChanged(); toast("Pod cleared"); return;
   }
-  let added = 0, skipped = 0;
-  ids.forEach(id => {
-    if (onTrack(id)) return;
-    if (cur.blockers.length + (cur.jammer ? 1 : 0) < 5) { cur.blockers.push(id); added++; } else skipped++;
-  });
+  // 1) pod picked -> 2) everyone in it is highlighted. Over 5 is allowed for now: deselect the skaters not in this jam.
+  ids.forEach(id => { if (!onTrack(id)) cur.blockers.push(id); });
   lineupChanged();
-  toast(skipped ? `Pod: added ${added}, ${skipped} didn't fit (lineup is full)` : `Pod added · ${podNums(team, ids)}`);
-}
-function podRow(team) {
+  const total = (cur.jammer ? 1 : 0) + cur.blockers.length;
+  toast(total > 5 ? `Pod highlighted · ${total} skaters. Tap the ones NOT in this jam to deselect (5 max), then pick ★ jammer and pivot.`
+                  : "Pod highlighted. Pick ★ jammer and the pivot.");
+}function podRow(team) {
   const pods = teamPods(team), trends = podTrends(team);
   if (!pods.length && !trends.length) return null;
   const cur = state.current[team];
@@ -1782,7 +1781,7 @@ function renderPods(team) {
     it.innerHTML = `<span class="pn">Trend</span><span class="pm">${escapeHtml(podNums(team, tr.members))} · together in ${tr.n} jams</span><span class="spacer"></span>`;
     const sv = document.createElement("button");
     sv.className = "btn ghost sm"; sv.textContent = "Save as pod";
-    sv.addEventListener("click", () => { t.pods.push({ id: uid(), name: "", members: tr.members.slice() }); save(); renderPods(team); toast("Pod saved"); });
+    sv.addEventListener("click", () => { t.pods.push({ id: uid(), name: "Pod " + (t.pods.length + 1), members: tr.members.slice() }); save(); renderPods(team); toast("Pod saved"); });
     it.appendChild(sv);
     list.appendChild(it);
   });
@@ -1794,7 +1793,7 @@ function renderPods(team) {
   for (const id of [...draft]) if (!skater(team, id)) draft.delete(id);
   const bld = document.createElement("div");
   bld.className = "pod-builder";
-  bld.innerHTML = `<div class="hint" style="margin:0">New pod: tap 2 to 4 skaters, name it (optional), then Add pod.</div>`;
+  bld.innerHTML = `<div class="hint" style="margin:0">New pod: tap 2 to 10 skaters, name it, then Add pod.</div>`;
   const picks = document.createElement("div");
   picks.className = "pod-picks";
   sortedRoster(team).forEach(s => {
@@ -1804,7 +1803,7 @@ function renderPods(team) {
     b.textContent = "#" + s.number + (s.name ? " " + s.name : "");
     b.addEventListener("click", () => {
       if (draft.has(s.id)) draft.delete(s.id);
-      else if (draft.size >= 4) { toast("A pod has at most 4 blockers"); return; }
+      else if (draft.size >= 10) { toast("A pod has at most 10 skaters"); return; }
       else draft.add(s.id);
       renderPods(team);
     });
@@ -1814,7 +1813,7 @@ function renderPods(team) {
   const row = document.createElement("div");
   row.className = "row";
   const name = document.createElement("input");
-  name.type = "text"; name.placeholder = "Pod name (optional)"; name.maxLength = 24; name.style.maxWidth = "220px";
+  name.type = "text"; name.placeholder = "Pod name"; name.maxLength = 24; name.style.maxWidth = "220px";
   name.value = podDraft[team + "Name"] || "";
   name.addEventListener("input", () => { podDraft[team + "Name"] = name.value; });
   const add = document.createElement("button");
@@ -1824,7 +1823,7 @@ function renderPods(team) {
     if (draft.size < 2) return;
     const members = [...draft];
     if (t.pods.some(p => podKey(p.members) === podKey(members))) { toast("That pod already exists"); return; }
-    t.pods.push({ id: uid(), name: name.value.trim(), members });
+    t.pods.push({ id: uid(), name: name.value.trim() || ("Pod " + (t.pods.length + 1)), members });
     draft.clear(); podDraft[team + "Name"] = "";
     save(); renderPods(team); toast("Pod added");
   });
@@ -1861,7 +1860,7 @@ function lineupPicker(team, roster, cur) {
   const g = document.createElement("div");
   g.className = "pickgroup";
   const count = (cur.jammer ? 1 : 0) + cur.blockers.length;
-  g.innerHTML = `<div class="pl">Lineup — tap a skater to put them on the track <span class="cnt">${count}/5</span></div>`;
+  g.innerHTML = `<div class="pl">Lineup — tap a skater to put them on the track <span class="cnt" style="${count > 5 ? "color:#c8102e" : ""}">${count}/5</span></div>`;
   const picks = document.createElement("div");
   picks.className = "picks";
 
@@ -1911,6 +1910,12 @@ function lineupPicker(team, roster, cur) {
     picks.appendChild(pk);
   });
   g.appendChild(picks);
+  if (count > 5) {
+    const over = document.createElement("div");
+    over.className = "start-sit warn";
+    over.textContent = "Pod: " + count + " skaters highlighted. Tap the skaters who are NOT in this jam to deselect them (5 max), then pick ★ jammer and the pivot.";
+    g.insertBefore(over, picks);
+  }
   const si = startInfo(cur);
   if (si.hasLineup) {
     const note = document.createElement("div");
@@ -2142,6 +2147,8 @@ $("finishJam").addEventListener("click", () => {
   const c = state.current;
   const hasLineup = c.home.jammer || c.away.jammer || c.home.blockers.length || c.away.blockers.length || c.home.points || c.away.points;
   if (!hasLineup) { toast("Nothing to record yet"); return; }
+  const over = ["home", "away"].filter(tm => (c[tm].jammer ? 1 : 0) + c[tm].blockers.length > 5);
+  if (over.length) { toast("Too many skaters on the track for " + over.map(teamShort).join(" and ") + ". Deselect down to 5 first."); return; }
   const noJ = ["home", "away"].filter(tm => !c[tm].jammer && c[tm].blockers.length);
   if (noJ.length && !confirm("No jammer picked for " + noJ.map(teamShort).join(" and ") + ". Tap ★ on a skater first, or OK to save anyway.")) return;
   const ed = state.editing;
